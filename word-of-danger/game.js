@@ -77,7 +77,7 @@ class Game{
    case'BEAST':if(!st){if(x>r.x0+60&&!v.a){v.a=1;v.x=o+430;this.say('roar')}if(v.a&&live){v.a++;v.x-=x>o-20?6.5:.95;if(v.a%46===0){this.say('stomp');this.shake=6}}kill('BEAST',v.a&&Math.abs(x-v.x)<105&&x<r.x1)}else{v.x=v.x??o+430;if(st==='EAST'){if(f>40)v.x+=8;if(f===40)this.say('gallop')}else v.x=mix(v.x,o+235,.05)}break;
    case'SPARKY':if(!st){if(x>o&&x<r.x1&&!v.a){v.a=1;this.say('zap')}if(v.a)v.a++;kill('SPARKY',v.a>8&&v.a<40)}else if(st==='SPARK'){v.x=v.x??o+190;if(f>26){v.x-=9;if(f===27)this.say('zap')}kill('SPARK',f>26&&Math.abs(x-v.x)<30&&p.y>GY-300)}else if(f===4)this.say('freeze');break;
    default:if(st){if(f===34)this.say('slide');if(f===94){this.say('bump');this.shake=10}if(live&&f>100&&x>this.doorX()-22&&p.on){this.mode='win';this.mt=0;this.say('win')}}}}}
- camera(){const p=this.p,W=this.vw||960,f=(this.frac||.26)+(this.R[6].v.a&&!this.R[6].v.fill&&this.room===6?.26:0);if(this.mode==='dead'&&/HOLE|GAP|PIT/.test(this.why))return;const tx=cl(p.x-f*W,0,END-W);this.cam=Math.abs(tx-this.cam)>1000?tx:mix(this.cam,tx,.14)}
+ camera(){const p=this.p,W=this.vw||960,f=(this.frac||.26)+(this.R[6].v.a&&!this.R[6].v.fill&&this.room===6?.26:0)+(this.room===11&&this.mode!=='win'&&p.x>ROOMS[11].s+60&&(this.R[11].st||p.x<ROOMS[11].o-45)?.36:0);if(this.mode==='dead'&&/HOLE|GAP|PIT/.test(this.why))return;const tx=cl(p.x-f*W,0,END-W);this.cam=Math.abs(tx-this.cam)>1000?tx:mix(this.cam,tx,.14)}
 }
 
 // ---------- drawing: marker pens on school paper ----------
