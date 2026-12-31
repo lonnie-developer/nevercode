@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Never Code</title>
+<style>body{margin:0;background:#141327;color:#eee;font:18px/1.5 system-ui;padding:10vh 8vw}</style>
+<h1>Nothing here yet</h1><p>This page holds no game. It only unpacks the one stored in the QR code you scan.</p>
+<script>
+// Everything after the # in the address IS the program. This page only unpacks it.
+// Packing: raw deflate, then base 43 using characters QR codes store tightly.
+(async()=>{
+ const A="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$*+-./:";
+ const h=location.hash.slice(1);if(!h)return;
+ try{
+  let n=0n;for(const c of decodeURIComponent(h)){const v=A.indexOf(c);if(v<0)throw 0;n=n*43n+BigInt(v)}
+  let x=n.toString(16);if(x.length%2)x="0"+x;
+  const b=new Uint8Array(x.match(/../g).map(q=>parseInt(q,16))).slice(1); // leading 1 is a marker
+  const s=new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  const t=await new Response(s).text();
+  document.open();document.write('<!DOCTYPE html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no">'+t);document.close();
+ }catch(e){document.body.innerHTML="<h1>That code didn't unpack</h1><p>Try scanning it again, closer and straight on. Your phone's browser may also need an update.</p>"}
+})();
+addEventListener("hashchange",()=>location.reload());
+</script>

@@ -1,0 +1,100 @@
+<!-- GLOWDIVE, by Sparky. Readable, commented copy of final.html (same logic; the entry itself is final.html). -->
+<body style="color:#fff;font:700 24px arial;touch-action:none;user-select:none">
+<canvas id=c style="position:fixed;inset:0;z-index:-1;width:100%;height:100%"></canvas>
+<center id=b>
+<script>
+with(Math){ // lets us write sin() instead of Math.sin(). Danger: also makes E mean 2.718...
+g=c.getContext('webgl2');P=g.createProgram();
+[
+// Vertex shader: one giant triangle covering the screen, no buffers needed
+'void main(){gl_Position=vec4(gl_VertexID%2*4-1,gl_VertexID/2*4-1,0,1);}',
+
+// Fragment shader: the whole world. u[0] = player x,y,z.  u[1] = canvas width, height, flash
+`uniform vec3 u[2];out vec4 o;
+float g,r; // g: closeness to the neon edge of a gate, r: distance to a spark
+
+// Distance from point p to the nearest solid thing
+float m(vec3 p){
+  float i=round(p.z/12.)*12.,   // depth of the nearest gate: one every 12 units
+    z=p.z-i,                    // depth relative to that gate
+    a=u[0].z/9.,                // gates turn as you approach
+    e=p.z-u[0].z,d;             // how far ahead of the player
+  p.xy+=sin(a/vec2(2,3))*e*e*.004;             // bend the cave in the distance
+  d=floor(p.z/12.)*12.+6.;                     // sparks sit halfway between gates
+  r=d<u[0].z?9.:length(p-vec3(sin(d/vec2(7,5))*1.9,d))-.2;
+  vec2 q=abs((p.xy-sin(i/vec2(7,5))*1.9)       // hole centre = a sine of depth
+    *mat2(cos(a+vec4(0,33,11,0))))-vec2(.9,2); // rotated 1.8 x 4 rectangle
+  a=max(q.x,q.y);
+  g=a*a+z*z-min(e,0.);                         // neon fades once behind you
+  return min(r,min(
+    max(abs(z)-.2,-min(a,e)),                  // slab, minus hole, minus anything behind you
+    3.4-length(p.xy)+dot(sin(p*2.),cos(p.yzx*2.))*.3)); // lumpy cave tube
+}
+void main(){
+  vec3 l=u[0],                                 // the player is the light source
+    p=vec3(l.xy*.6,l.z-4.),                    // camera: 4 behind, follows 60%
+    v=normalize(vec3(gl_FragCoord.xy*2.-u[1].xy,u[1].y*.65)),
+    h=cross(l-p,v),                            // distance from this pixel's ray to the ball
+    c=vec3(.3+u[1].z,.6,1)*(.02+u[1].z)/dot(h,h); // ball glow; the flash makes it big and red
+  float d,i=0.;
+  for(;i++<70.;p+=v*d*.8){                     // walk along the ray
+    d=m(p);
+    h=1.+cos(round(p.z/12.)+vec3(0,2,4));      // each gate section has its own hue
+    c+=h*h*.01/(.02+g)*d                       // neon gate edges
+      +vec3(1,.6,.1)*(.002/(.01+r*r)+float(r<.02)*2.); // gold sparks
+    if(d<.01)break;
+  }
+  c+=h*.03/(.1+abs(cos(p.z*1.5708)));          // glowing rings every 2 units
+  h=l-p;
+  c+=(max(m(p+normalize(h)*.1)-d,0.)*9.+.1)    // lighting: step toward the light, see how much emptier it gets
+    *(1.3+cos(p*.3+vec3(0,2,4)))*3./(3.+dot(h,h));
+  o=vec4(c*c/(c*c+.3),1);                      // contrast curve
+}`
+].map((s,i)=>{h=g.createShader(35633-i); // 35633 = VERTEX_SHADER, 35632 = FRAGMENT_SHADER
+g.shaderSource(h,`#version 300 es
+precision highp float;`+s);g.compileShader(h);g.attachShader(P,h)});
+g.linkProgram(P);g.useProgram(P);
+
+// One oscillator plays forever; its volume is the flash value K
+A=new AudioContext;o=A.createOscillator();o.connect(G=A.createGain());G.connect(A.destination);o.start();
+
+x=y=X=Y=T=S=B=K=C=0; // position, last finger, last time, Score, Best, flash, Combo
+R=2;                 // resolution divisor
+z=40;                // distance flown
+L=1;                 // 1 = not playing (title or game over)
+
+onpointerup=e=>A.resume(); // phones only allow sound after a touch
+onpointerdown=e=>{
+  X=e.x;Y=e.y;
+  if(L&&K<.1)V=5,C=1,z=ceil(z/12)*12,L=S=0 // start: speed 5, a full gate of runway
+};
+onpointermove=e=>{
+  if(!L){x+=(e.x-X)/50;y-=(e.y-Y)/50;      // relative drag, 50 px = 1 unit
+    h=max(1,hypot(x,y)/2.8);x/=h;y/=h}     // stay inside the cave
+  X=e.x;Y=e.y};
+
+F=t=>{
+  d=min(.05,(t-T)/1e3);T=t;requestAnimationFrame(F);
+  K*=1-d*4;                  // flash and sound fade together
+  R+=(d>.04)/50;             // slow phone? quietly drop the resolution
+  J=z/6|0;
+  z+=d*(L?8*(K<.1):(V+=d/4)); // frozen while exploding; speeds up while playing
+  p=x-sin(z/7)*1.9;q=y-sin(z/5)*1.9; // offset from THE path: gate, spark and autopilot all use it
+  if(L){if(K<.1)x-=p*.1,y-=q*.1}     // title screen flies itself
+  else if((j=z/6|0)>J){              // crossed something: odd = spark, even = gate
+    a=z/9;
+    if(j%2)
+      if(hypot(p,q)<.9)S+=C++,K=.4,o.frequency.value=330+C*40; // spark: combo and pitch go up
+      else C=1;                                                // missed it: combo gone
+    else if(abs(p*cos(a)-q*sin(a))>.9||abs(p*sin(a)+q*cos(a))>2)
+      L=1,K=4,B=max(B,S),o.frequency.value=60;                 // crash; volume 4 distorts, on purpose
+    else S++,K=.1,o.frequency.value=220                        // through the gate
+  }
+  G.gain.value=K;
+  b.innerText='\n'+S+(L?'\nBEST '+B+'\n\n\n\nGLOWDIVE\n\nDRAG your light through\nthe gates, grab sparks\n\nTAP to dive':'\n×'+C);
+  g.viewport(0,0,h=c.width=innerWidth/R,i=c.height=innerHeight/R);
+  g.uniform3fv(g.getUniformLocation(P,'u'),[x,y,z,h,i,K]);
+  g.drawArrays(4,0,3)
+};
+F(0)
+}</script>
