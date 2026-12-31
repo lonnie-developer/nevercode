@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regret Hot Sauce</title><meta name="description" content="One hot sauce, ten strengths. Turn up the heat and the page melts."><meta name="theme-color" content="#9fe0b0">
+<style>
+@font-face{font-family:Chango;src:url(../fonts/chango.woff2);font-display:swap}
+@font-face{font-family:Fig;font-weight:500;src:url(../fonts/figtree.woff2);font-display:swap}
+@font-face{font-family:Fig;font-weight:800;src:url(../fonts/figtree-b.woff2);font-display:swap}
+:root{--bg:#9fe0b0;--ink:#0b4a32;color-scheme:light}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.45 Fig,sans-serif;overflow-x:clip}
+.one{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+nav{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:22px max(20px,4vw);font-weight:800}nav a{color:inherit;text-underline-offset:5px}
+.say{position:absolute;left:max(20px,4vw);bottom:128px;max-width:340px}.say b{display:block;font:clamp(28px,3vw,46px)/1.05 Chango,sans-serif;margin-bottom:10px}
+.buy{position:absolute;right:max(20px,4vw);bottom:128px;text-align:right;max-width:300px}
+button,.btn{font:800 19px/1 Fig,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:14px;padding:18px 26px;cursor:pointer;text-decoration:none;display:inline-block}
+:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+.dial{position:absolute;inset:auto max(20px,4vw) 30px;display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;font-weight:800}
+.dial output{font:52px/1 Chango,sans-serif;min-width:1.7em;text-align:right}
+input{appearance:none;-webkit-appearance:none;width:100%;height:56px;background:none;margin:0;cursor:grab}
+input::-webkit-slider-runnable-track{height:18px;border-radius:9px;background:var(--ink)}input::-moz-range-track{height:18px;border-radius:9px;background:var(--ink)}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:56px;height:56px;margin-top:-19px;border-radius:50%;background:var(--bg);border:9px solid var(--ink)}input::-moz-range-thumb{width:38px;height:38px;border-radius:50%;background:var(--bg);border:9px solid var(--ink)}
+.two{background:var(--ink);color:var(--bg);padding:9vh max(20px,4vw);display:grid;grid-template-columns:1.1fr 1fr;gap:6vw;align-items:start}
+.two h2{font:clamp(36px,5vw,78px)/1 Chango,sans-serif;margin:0}.two ul{list-style:none;margin:0;padding:0}.two li{padding:14px 0;border-bottom:3px solid var(--bg);display:flex;justify-content:space-between;gap:20px;font-weight:800;font-size:21px}.two p{max-width:46ch}.two a{color:inherit}
+@media(max-width:760px){body{font-size:17px}.say{bottom:176px;max-width:none;right:20px}.say b{font-size:27px}.buy{left:20px;right:20px;bottom:104px;text-align:left}.buy p{display:none}.buy button{width:100%}.dial{bottom:22px;gap:12px}.dial span{display:none}.dial output{font-size:40px}.dial{grid-template-columns:1fr auto}.two{grid-template-columns:1fr}}
+</style></head><body>
+<div class="one"><canvas id="c" role="img" aria-label="A bottle of Regret hot sauce over the word Regret"></canvas>
+<nav><span>Regret Hot Sauce</span><a href="#in">What's in it</a></nav>
+<div class="say" aria-live="polite"><b id="t"></b><span id="d"></span></div>
+<div class="buy"><p id="w"></p><button id="b">Buy a bottle, $9</button></div>
+<label class="dial" for="h"><span>How hot?</span><input id="h" type="range" min="1" max="10" step="0.01" value="1"><output id="o" for="h">1</output></label></div>
+<div class="two" id="in"><h2>Five things. That's it.</h2><div><ul><li><span>Red chilies</span><span>Lots</span></li><li><span>Vinegar</span><span>Some</span></li><li><span>Garlic</span><span>Plenty</span></li><li><span>Salt</span><span>A bit</span></li><li><span>Confidence</span><span>Too much</span></li></ul><p>Regret is an invented hot sauce. Sparky and Ohm made this website for a Never Code video. <a href="../">See the portfolio</a></p></div></div>
+<script src="sauce.js"></script></body></html>

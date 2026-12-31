@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Hand: type and color</title><style>
+@font-face{font-family:Gloock;src:url(../fonts/gloock.woff2)}@font-face{font-family:Fam;src:url(../fonts/familjen.woff2)}@font-face{font-family:Fam;font-weight:700;src:url(../fonts/familjen-b.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#5c0f1e;color:#fbeedd;font:19px/1.5 Fam,sans-serif}
+header{min-height:100vh;display:grid;grid-template-columns:1fr 1.1fr;gap:3vw;align-items:center;padding:90px 5vw 40px;position:relative}
+nav{position:absolute;inset:0 0 auto;padding:26px 5vw;display:flex;justify-content:space-between}nav b{font:28px/1 Gloock}
+h1{font:clamp(48px,7.4vw,124px)/.98 Gloock,serif;margin:0 0 24px}p{max-width:36ch;margin:0 0 24px}.go{display:inline-block;background:#fbeedd;color:#5c0f1e;font-weight:700;padding:15px 26px;border-radius:99px}
+svg{width:100%;max-height:80vh}@media(max-width:700px){header{grid-template-columns:1fr;padding-top:80px}svg{order:-1;max-height:48vh}}
+</style></head><body><header><nav><b>Second Hand</b><span>Prices</span></nav><div><h1>Watches, mended.</h1><p>We clean every piece, mend what's tired, and put it all back.</p><span class="go">Bring us your watch</span></div>
+<svg viewBox="-120 -150 240 280"><g fill="none" stroke="#e0a840"><circle cy="-126" r="17" stroke-width="5"/><circle r="100" stroke-width="13"/></g><rect x="-9" y="-116" width="18" height="12" fill="#e0a840"/><circle r="94" fill="#fdf8ec"/><g id="n" font-family="Gloock" font-size="19" text-anchor="middle" fill="#1c1a22"></g><g stroke="#1f4bd0" stroke-linecap="round"><path d="M0 0L-38 -30" stroke-width="7"/><path d="M0 0L58 -46" stroke-width="5"/></g><circle r="6" fill="#1f4bd0"/></svg></header>
+<script>n.innerHTML=['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].map((s,i)=>`<text x="${Math.sin(i*Math.PI/6)*77}" y="${-Math.cos(i*Math.PI/6)*77+7}">${s}</text>`).join('')</script></body></html>
