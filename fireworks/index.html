@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Midnight Fireworks | Never Code</title><meta name="description" content="A fireworks show that sets itself off at midnight. Put a name in the sky, or fly a drone through it.">
+<meta property="og:title" content="Midnight Fireworks"><meta property="og:description" content="A fireworks show that sets itself off at midnight. Put a name in the sky."><meta property="og:image" content="https://lonnie-developer.github.io/nevercode/assets/shot-fireworks.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07060f"><link rel="stylesheet" href="fireworks.css"></head><body>
+<canvas id="sky" aria-label="Fireworks over a city by the water. Tap the sky to launch one."></canvas>
+<div id="top"><p id="count"></p></div>
+<div id="start"><div><h1>Midnight Fireworks</h1><p id="hello">Leave this page open and the show starts by itself at midnight, wherever you are.</p><button id="go">Light the fuse</button><p class="small">Turn your sound up. The show has bright flashes. Made for the <a href="../">Never Code</a> video, <a href="code/">with all the code</a>.</p></div></div>
+<form id="bar"><label for="name">Put a name in the sky</label><input id="name" maxlength="22" autocomplete="off" placeholder="Type a name"><button id="launch">Launch</button>
+<div id="more"><button type="button" id="run">Run the show now</button><button type="button" id="drone">Fly the drone</button><button type="button" id="delay">Bangs: real delay</button><button type="button" id="mute">Sound on</button><button type="button" id="share">Copy a link to this name</button></div></form>
+<div id="nope"><p>This browser can't draw the fireworks. Try a current version of Chrome, Safari, Edge or Firefox.</p></div>
+<script src="fireworks.js"></script><script src="ui.js"></script></body></html>

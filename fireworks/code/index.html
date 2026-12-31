@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Midnight Fireworks: the code | Never Code</title><meta name="description" content="How the midnight fireworks simulator works, with all of its code."><link rel="stylesheet" href="../../assets/style.css"></head><body>
+<header class="small-head"><a href="../../">Never Code</a></header>
+<section class="top"><h1>Midnight Fireworks: the code</h1><p>Two AI hosts built a fireworks simulator for New Year's Eve. Leave the page open and it runs its own show when your clock reaches midnight.</p><p><a class="play" href="../">Open the fireworks</a></p></section>
+<section class="plain"><h2>How it works</h2>
+<p><strong>No spark is ever moved.</strong> The usual way is to store every spark and nudge it along sixty times a second. Here, one formula takes a spark's direction and age and gives its position, so the graphics chip can work out all of them at once. The full show has more than fifty thousand sparks.</p>
+<p><strong>The bangs are late on purpose.</strong> Sound travels about 343 meters in a second. The show's shells burst 750 meters away, so each bang arrives about 2.2 seconds after its flash. The song's beat is exactly a third of that, so the bangs still land on the beat.</p>
+<p><strong>Nothing is recorded.</strong> The bangs are made from noise and a falling tone. The song is Auld Lang Syne, played by code. There are no pictures, videos or sound files in it.</p>
+<p><strong>What is simplified.</strong> Air resistance here grows in step with speed. In real life it grows faster than that, but this version has an exact formula. The sizes and colors were chosen to look right, not measured from real shells.</p>
+<h2>Using it</h2><p>Tap the sky to launch a shell. Drag to look around. Type a name and launch it, or copy a link that does it for somebody else. The name stays in the link and is not sent to us. For midnight, press "Light the fuse", keep the page open and in front, and keep the device plugged in and awake.</p>
+<h2>The code</h2><p>Take it, change it, use it for anything you like.</p><details><summary>The fireworks: fireworks.js (33,775 characters)</summary><p>Colors, shells, the formula, the city, the bangs, the song and the show. <button data-c="fireworks-js">Copy</button></p><pre class="wrap" id="fireworks-js">// Never Code fireworks simulator. No libraries, no images, no sound files: everything you see and hear is computed here.
+// The trick: nothing remembers where a spark was. path() in the shader is a formula that takes a spark&#x27;s age
+// and says where it must be, so the graphics chip can work out every spark at once.
+&#x27;use strict&#x27;;
+const TAU=Math.PI*2,$=s=&gt;document.querySelector(s);
+let seed=1;const rnd=()=&gt;{seed=seed*16807%2147483647;return seed/2147483647},rr=(a,b)=&gt;a+(b-a)*rnd(),pick=a=&gt;a[Math.floor(rnd()*a.length)];
+const Q=new URLSearchParams(location.search),CAP=Q.has(&#x27;cap&#x27;);seed=CAP?+(Q.get(&#x27;seed&#x27;)||7):1+Date.now()%2147483000;
+
+// ---------- colors: named after the metal salts that make them in real fireworks
+const C={red:[1,.085,.05],       // strontium
+ green:[.1,1,.2],                // barium
+ blue:[.10,.24,1],               // copper (the hard one)
+ yellow:[1,.72,.1],              // sodium
+ gold:[1,.55,.16],               // charcoal and iron
+ silver:[.85,.93,1.1],           // titanium, magnesium
+ orange:[1,.32,.04],             // calcium
+ purple:[.62,.13,1],             // strontium and copper together
+ pink:[1,.25,.5],teal:[.06,.85,.75]};
+
+// ---------- graphics setup
+const cv=$(&#x27;#sky&#x27;),gl=cv.getContext(&#x27;webgl2&#x27;,{antialias:false,alpha:false,powerPreference:&#x27;high-performance&#x27;,preserveDrawingBuffer:CAP});
+if(!gl)document.body.classList.add(&#x27;nogl&#x27;);if(CAP)document.body.classList.add(&#x27;cap&#x27;);
+const hdr=gl&amp;&amp;(gl.getExtension(&#x27;EXT_color_buffer_float&#x27;)||gl.getExtension(&#x27;EXT_color_buffer_half_float&#x27;));
+function prog(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,&#x27;#version 300 es\nprecision highp float;precision highp int;\n&#x27;+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h)+s.split(&#x27;\n&#x27;).map((l,i)=&gt;i+3+&#x27; &#x27;+l).join(&#x27;\n&#x27;));gl.attachShader(p,h)}
+ gl.bindAttribLocation(p,0,&#x27;aD&#x27;);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i&lt;n;i++){const a=gl.getActiveUniform(p,i).name.replace(&#x27;[0]&#x27;,&#x27;&#x27;);u[a]=gl.getUniformLocation(p,a)}return{p,u}}
+
+const HASH=`float h1(float n){return fract(sin(n*127.1+3.7)*43758.5453);}
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
+
+// ---------- the sparks
+const PATH=HASH+`
+in vec4 aD;                      // direction and speed of this spark, plus a random number
+uniform mat4 uVP;uniform vec2 uRes;uniform float uT,uFlip,uR,uK,uG,uLife,uTrail,uSplit,uSeed;uniform vec3 uP0,uP1;uniform int uKind;uniform vec2 uTurn;
+float q(float t){return(1.-exp(-uK*t))/uK;}
+vec3 path(float t){              // where is this spark, t seconds after it was lit?
+ if(uKind==1){float u=clamp(t/uLife,0.,1.),e=1.-(1.-u)*(1.-u);vec3 p=mix(uP0,uP1,e);p.x+=sin(t*9.+uSeed)*1.2*u;return p;} // rising shell
+ vec3 d=aD.xyz;d.yz=mat2(cos(uTurn.x),sin(uTurn.x),-sin(uTurn.x),cos(uTurn.x))*d.yz;d.xz=mat2(cos(uTurn.y),-sin(uTurn.y),sin(uTurn.y),cos(uTurn.y))*d.xz;float s=q(t);
+ vec3 p=uP0+d*uR*uK*s;           // thrown outward, slowed by air
+ if(uSplit&gt;0.&amp;&amp;t&gt;uSplit){float a=float(gl_InstanceID%4)*1.5708+aD.w*.01;vec3 n=normalize(d+1e-4),x=normalize(cross(n,vec3(.3,1,.2))),y=cross(n,x);p+=(x*cos(a)+y*sin(a))*uR*uK*.42*q(t-uSplit);}
+ p.y-=uG/uK*(t-s);               // pulled down by gravity, up to a top falling speed
+ p.x+=3.*(t-s);                  // and nudged by the wind
+ return p;}
+float life(){return uKind==1?uLife:uLife*(.82+.36*h1(aD.w*7.));}
+`;
+const COL=`uniform vec3 uC0,uC1,uCt;uniform float uGain,uChange,uFx;out vec3 vC;
+vec3 burn(float t,float L){      // color and brightness of the spark at age t
+ vec3 c=mix(uC0,uC1,smoothstep(uChange-.12,uChange+.12,t/L));
+ c=mix(vec3(1.3,1.1,.9)*1.6,c,smoothstep(0.,.16,t));
+ float b=1.-smoothstep(.62*L,L,t);
+ if(uFx==1.&amp;&amp;t&gt;.3*L)b*=step(.62,h1(aD.w*31.+floor(t*11.+aD.w*9.)))*3.4; // strobe
+ return c*b;}`;
+const ribbon=gl&amp;&amp;prog(PATH+COL+`out float vS;const float N=15.;
+void main(){float j=float(gl_VertexID/2)/N,side=float(gl_VertexID&amp;1)*2.-1.,L=life();
+ float t=uT-j*uTrail*(uKind==1?1.:.75+.5*h1(aD.w)),tc=clamp(t,0.,L);
+ vec3 p=path(tc),p2=path(max(0.,tc-.02)),p3=path(tc+.02);float a=max(0.,uT-tc);p.y-=1.6*a*a;p2.y-=1.6*a*a;p3.y-=1.6*a*a;
+ p.y*=uFlip;p2.y*=uFlip;p3.y*=uFlip;
+ vec4 q=uVP*vec4(p,1),A=uVP*vec4(p2,1),B=uVP*vec4(p3,1);
+ vec2 d=(B.xy/max(B.w,.1)-A.xy/max(A.w,.1))*uRes;d=length(d)&lt;1e-4?vec2(0,1):normalize(d);
+ float w=uRes.y*(uKind==1?1.1:.85)/max(q.w,2.),px=max(w,1.15);px=min(px,uRes.y*.02);
+ float b=exp(-3.1*j)*(t&lt;0.||t&gt;L?0.:1.)*min(1.,w/px*1.4);
+ vC=mix(burn(tc,L),uCt*(1.-.5*tc/L)*step(tc,L),smoothstep(0.,.25,j)*step(.001,uCt.r+uCt.g+uCt.b));
+ if(uFx==2.)vC*=.35+3.2*step(.7,h1(aD.w*91.+floor(tc*60.)))*smoothstep(.02,.2,j);           // glitter tail
+ vC*=b*uGain;vS=side;q.xy+=vec2(-d.y,d.x)*side*px/uRes*q.w;if(q.w&lt;1.5)q=vec4(2,2,2,1);gl_Position=q;}`,
+`in vec3 vC;in float vS;out vec4 o;void main(){float a=1.-vS*vS;o=vec4(vC*a*a,1);}`);
+const heads=gl&amp;&amp;prog(PATH+COL+`
+void main(){float L=life(),t=uT;vec3 p=path(min(t,L));vC=vec3(0);float s=1.;
+ if(t&lt;L){vC=burn(t,L)*2.2;}
+ else if(uFx==3.&amp;&amp;t&lt;L+.55){float f=floor(t*22.);p+=(vec3(h1(aD.w+f),h1(aD.w*3.+f),h1(aD.w*5.+f))-.5)*15.;vC=vec3(1.5,1.2,.7)*4.*step(.5,h1(aD.w*17.+f));s=1.2;} // crackle
+ p.y*=uFlip;vec4 q=uVP*vec4(p,1);float w=uRes.y*2.3*s/max(q.w,2.),px=clamp(w,2.,uRes.y*.03);gl_PointSize=px;vC*=uGain*min(1.,w/px);if(q.w&lt;1.5)q=vec4(2,2,2,1);gl_Position=q;}`,
+`in vec3 vC;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;float a=max(0.,1.-dot(p,p));o=vec4(vC*a*a,1);}`);
+
+// ---------- soft round things: flashes and smoke
+const puff=gl&amp;&amp;prog(HASH+`uniform mat4 uVP;uniform vec4 uPos;uniform vec3 uX,uY;uniform float uFlip;out vec2 v;void main(){v=vec2(gl_VertexID&amp;1,gl_VertexID&gt;&gt;1)*2.-1.;vec3 p=uPos.xyz+(uX*v.x+uY*v.y)*uPos.w;p.y*=uFlip;gl_Position=uVP*vec4(p,1);}`,
+HASH+`in vec2 v;uniform vec3 uC;uniform vec2 uN;out vec4 o;void main(){float r=dot(v,v);if(r&gt;1.)discard;float a=(1.-r);a*=a;if(uN.x&gt;0.){vec2 p=v*1.7+uN;a*=smoothstep(.25,.85,ns(p*2.)*.6+ns(p*5.)*.4);}else a=exp(-r*9.)+.12*(1.-r)*(1.-r);o=vec4(uC*a,1);}`);
+
+// ---------- the city
+const city=gl&amp;&amp;prog(HASH+`in vec4 aD;in vec4 aE;uniform mat4 uVP;uniform float uFlip;out vec3 vP,vN;out vec4 vI;
+void main(){int f=gl_VertexID/6,k=gl_VertexID%6;vec2 c=vec2[6](vec2(0,0),vec2(1,0),vec2(1,1),vec2(0,0),vec2(1,1),vec2(0,1))[k];vec3 p,n;
+ if(f==0){p=vec3(c.x-.5,c.y,.5);n=vec3(0,0,1);}else if(f==1){p=vec3(.5,c.y,.5-c.x);n=vec3(1,0,0);}else if(f==2){p=vec3(-.5,c.y,c.x-.5);n=vec3(-1,0,0);}else if(f==3){p=vec3(.5-c.x,c.y,-.5);n=vec3(0,0,-1);}else{p=vec3(c.x-.5,1,.5-c.y);n=vec3(0,1,0);}
+ vP=p*vec3(aD.z,aE.x,aE.y)+vec3(aD.x,0,aD.y);vN=n;vI=vec4(aD.w,aE.zw,vP.y/aE.x);vec3 w=vP;w.y*=uFlip;gl_Position=uVP*vec4(w,1);}`,
+HASH+`in vec3 vP,vN;in vec4 vI;uniform vec3 uLP[4],uLC[4];uniform float uNow;out vec4 o;
+void main(){vec3 c=vec3(.0012,.0018,.0045)*(.4+.6*vI.w);for(int i=0;i&lt;4;i++){vec3 d=uLP[i]-vP;float r=length(d);c+=uLC[i]*max(0.,dot(vN,d/r)*.8+.2)*9000./(r*r+9000.)*.10;}
+ if(vN.y&lt;.5){vec2 g=vec2(abs(vN.x)&gt;.5?vP.z:vP.x,vP.y)/vec2(6.5,5.),id=floor(g),f=fract(g);float on=step(h2(id+vI.x*77.),vI.y)*step(.8,id.y);
+  float fl=step(.985,h2(id.yy+vI.x*7.));on=max(on,fl*.7);vec2 w=fwidth(g);float s=smoothstep(.1,.1+w.x,f.x)*smoothstep(.1,.1+w.x,1.-f.x)*smoothstep(.15,.15+w.y,f.y)*smoothstep(.15,.15+w.y,1.-f.y);
+  float far=clamp(max(w.x,w.y)*1.2-.3,0.,1.);on=mix(on,vI.y,far);s=mix(s,.55,far);
+  c+=mix(vec3(1.,.62,.28),vec3(.6,.8,1.),step(.82,h1(vI.x*13.+id.y*.3)))*on*s*.34*pow(h2(id*3.1+vI.x),1.6);}
+ if(vI.x&lt;.0){c=vec3(.01);float l=fract(vP.x/28.);c+=vec3(1.,.6,.25)*smoothstep(.12,.0,abs(l-.5))*2.2*step(2.,vP.y);}
+ o=vec4(c,1);}`);
+
+// ---------- full-screen steps: glow, then sky + water + film response
+const FS=`out vec2 v;void main(){v=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);gl_Position=vec4(v*2.-1.,0,1);}`;
+const down=gl&amp;&amp;prog(FS,`in vec2 v;uniform sampler2D uA;uniform vec2 uPx;uniform float uTh;out vec4 o;vec3 s(float x,float y){return min(texture(uA,v+vec2(x,y)*uPx).rgb,vec3(60));}
+void main(){vec3 c=s(0.,0.)*.25+(s(-1.,-1.)+s(1.,-1.)+s(-1.,1.)+s(1.,1.))*.125+(s(-2.,0.)+s(2.,0.)+s(0.,-2.)+s(0.,2.))*.0625;o=vec4(c,1);}`);
+const up=gl&amp;&amp;prog(FS,`in vec2 v;uniform sampler2D uA;uniform vec2 uPx;uniform float uTh;out vec4 o;vec3 s(float x,float y){return texture(uA,v+vec2(x,y)*uPx).rgb;}
+void main(){o=vec4((s(0.,0.)*4.+(s(-1.,0.)+s(1.,0.)+s(0.,-1.)+s(0.,1.))*2.+s(-1.,-1.)+s(1.,-1.)+s(-1.,1.)+s(1.,1.))/16.*uTh,1);}`);
+const fin=gl&amp;&amp;prog(FS,HASH+`in vec2 v;uniform sampler2D uA,uB,uM,uS;uniform mat4 uInv;uniform vec3 uEye,uLP[4],uLC[4];uniform float uNow,uExp,uFade;uniform vec2 uRes;out vec4 o;
+vec3 film(vec3 x){x*=uExp;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){vec4 f=uInv*vec4(v*2.-1.,1,1);vec3 d=normalize(f.xyz/f.w-uEye),c=vec3(0);
+ vec3 amb=vec3(0);for(int i=0;i&lt;4;i++)amb+=uLC[i];
+ if(d.y&gt;0.){c=mix(vec3(.016,.013,.030),vec3(.0012,.0018,.008),pow(clamp(d.y*2.2,0.,1.),.6));vec2 g=vec2(atan(d.x,-d.z),asin(d.y))*95.;vec2 id=floor(g);float h=h2(id);if(h&gt;.90){vec2 q=fract(g)-.5-.35*(vec2(h2(id+3.),h2(id+9.))*2.-1.);c+=vec3(.7,.8,1.)*exp(-dot(q,q)*900.)*(h-.9)*9.*smoothstep(.02,.25,d.y);}
+  c+=amb*.0009*exp(-d.y*3.);c+=texture(uA,v).rgb+texture(uS,v).rgb;}
+ else{float t=-uEye.y/d.y;vec2 p=uEye.xz+d.xz*t;float k=clamp(1.-t/2600.,.12,1.);vec2 w=p*vec2(.05,.11);float a=ns(w+vec2(uNow*.35,uNow*.5))+.5*ns(w*2.7-vec2(uNow*.6,-uNow*.4))+.25*ns(p*vec2(.4,.9)+uNow)-.87;float b=ns(w.yx*1.3+uNow*.3)-.5;
+  vec3 r=vec3(0);for(int i=0;i&lt;7;i++){float j=(float(i)-3.+h2(v*uRes+fract(uNow))-.5)/3.;vec2 u=v+vec2(b*.010+a*.004*j,(a*.030+j*.030)*(.5+k));u.y=clamp(u.y,.002,.998);r+=texture(uM,u).rgb*exp(-j*j*1.5);}
+  c=vec3(.003,.005,.012)+r/4.2*mix(.7,1.1,pow(1.-abs(d.y),6.))*vec3(.86,.95,1.05);c=mix(vec3(.014,.012,.026)+amb*.0009,c,exp(-t/3800.));c+=texture(uA,v).rgb;}
+ c+=texture(uB,v).rgb*.085;c=film(c)*uFade;c=pow(c,vec3(1./2.2));c+=(h2(v*uRes+fract(uNow)*17.)-.5)/160.;vec2 e=v-.5;c*=1.-dot(e,e)*.45;o=vec4(c,1);}`);
+
+let W=0,H=0,scale=1,RT={};
+function target(w,h,depth){const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,hdr?gl.RGBA16F:gl.RGBA8,w,h,0,gl.RGBA,hdr?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);let r;if(depth){r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,r)}return{t,f,w,h,r}}
+function resize(){const dpr=Math.min(devicePixelRatio||1,2)*scale,w=Math.max(2,Math.round(innerWidth*dpr)),h=Math.max(2,Math.round(innerHeight*dpr));if(w===W&amp;&amp;h===H)return;W=cv.width=w;H=cv.height=h;
+ for(const k in RT)for(const r of[].concat(RT[k])){gl.deleteTexture(r.t);gl.deleteFramebuffer(r.f);if(r.r)gl.deleteRenderbuffer(r.r)}
+ RT.a=target(W,H,1);RT.m=target(W&gt;&gt;1,H&gt;&gt;1,1);RT.s=target(W&gt;&gt;2,H&gt;&gt;2);RT.b=[];for(let i=1;i&lt;7;i++)RT.b.push(target(Math.max(2,W&gt;&gt;i),Math.max(2,H&gt;&gt;i)))}
+
+// ---------- shapes: which way does each spark go?
+const buf=d=&gt;{const b=gl.createBuffer(),a=new Float32Array(d);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);return{b,n:a.length/4}};
+const ball=(n,lo=.93,hi=1)=&gt;{const o=[];for(let i=0;i&lt;n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.399963,s=rr(lo,hi);o.push(Math.cos(a)*r*s,y*s,Math.sin(a)*r*s,rnd()*100)}return o};
+const flat=(pts,j=.012)=&gt;pts.flatMap(([x,y])=&gt;[x+rr(-j,j),y+rr(-j,j),rr(-j,j),rnd()*100]);
+const curve=(n,f)=&gt;Array.from({length:n},(_,i)=&gt;f(i/n*TAU,i/n));
+const heart=t=&gt;[.062*16*Math.sin(t)**3,.062*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))+.1];
+const starShape=n=&gt;curve(n,(t,u)=&gt;{const k=u*10,i=Math.floor(k),f=k-i,p=i=&gt;{const a=Math.PI/2+i*Math.PI/5,r=i%2?.42:1;return[Math.cos(a)*r,Math.sin(a)*r]},a=p(i),b=p(i+1);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]});
+const SH=gl&amp;&amp;{small:buf(ball(110)),ball:buf(ball(260)),big:buf(ball(420,.9,1)),willow:buf(ball(170,.72,1)),
+ ring:buf(flat(curve(90,t=&gt;[Math.cos(t),Math.sin(t)]))),heart:buf(flat(curve(130,heart))),star:buf(flat(starShape(130))),
+ smile:buf(flat([...curve(90,t=&gt;[Math.cos(t),Math.sin(t)]),...curve(40,(t,u)=&gt;{const a=Math.PI*(1.15+.7*u);return[.62*Math.cos(a),.62*Math.sin(a)+.05]}),...curve(14,t=&gt;[-.35+.07*Math.cos(t),.32+.1*Math.sin(t)]),...curve(14,t=&gt;[.35+.07*Math.cos(t),.32+.1*Math.sin(t)])])),
+ palm:buf(Array.from({length:13},(_,i)=&gt;{const a=i*2.4,y=-.15+1.0*(i/12),r=Math.sqrt(Math.max(.05,1-y*y));return Array.from({length:9},()=&gt;[Math.cos(a)*r+rr(-.05,.05),y+rr(-.05,.05),Math.sin(a)*r+rr(-.05,.05),rnd()*100]).flat()}).flat()),
+ cross:buf(ball(26,.95,1).reduce((o,_,i,a)=&gt;{if(i%4===0)for(let k=0;k&lt;4;k++)o.push(a[i],a[i+1],a[i+2],a[i+3]+k);return o},[])),
+ mine:buf(Array.from({length:120},()=&gt;{const a=rnd()*TAU,r=rnd()*.28,s=rr(.55,1);return[Math.cos(a)*r*s,s,Math.sin(a)*r*s,rnd()*100]}).flat()),
+ one:buf([0,0,0,1])};
+const tc=document.createElement(&#x27;canvas&#x27;),tx=tc.getContext(&#x27;2d&#x27;,{willReadFrequently:true}),words={};
+function word(s){ // turn writing into spark directions: draw it, then read the pixels back
+ if(words[s])return words[s];const ls=s.length&gt;9&amp;&amp;s.includes(&#x27; &#x27;)?(()=&gt;{const w=s.split(&#x27; &#x27;);let b=1,m=1e9;for(let i=1;i&lt;w.length;i++){const d=Math.max(w.slice(0,i).join(&#x27; &#x27;).length,w.slice(i).join(&#x27; &#x27;).length);if(d&lt;m){m=d;b=i}}return[w.slice(0,b).join(&#x27; &#x27;),w.slice(b).join(&#x27; &#x27;)]})():[s];
+ const px=90;tx.font=`800 ${px}px system-ui,Inter,sans-serif`;const w=Math.ceil(Math.max(...ls.map(l=&gt;tx.measureText(l).width)))+20,h=ls.length*px*1.05+30;tc.width=w;tc.height=h;tx.font=`800 ${px}px system-ui,Inter,sans-serif`;tx.textAlign=&#x27;center&#x27;;tx.textBaseline=&#x27;middle&#x27;;tx.fillStyle=&#x27;#fff&#x27;;ls.forEach((l,i)=&gt;tx.fillText(l,w/2,15+px*(.55+i*1.05)));
+ const d=tx.getImageData(0,0,w,h).data,p=[],st=Math.max(3.6,Math.sqrt(w*h/9000));for(let y=0;y&lt;h;y+=st)for(let x=(Math.round(y/st)%2)*st/2;x&lt;w;x+=st)if(d[(Math.floor(y)*w+Math.floor(x))*4+3]&gt;110)p.push([(x-w/2)/(w/2),(h/2-y)/(w/2)]);
+ const o=buf(flat(p,.004));o.wide=Math.min(1,w/330);return words[s]=o}
+
+// ---------- shells: what each kind of firework is made of
+const K={ // shape, size in meters, air drag, falling, seconds alight, tail length in seconds
+ peony:{s:&#x27;ball&#x27;,R:105,k:2.1,g:9.8,L:2.0,tr:.22},chrys:{s:&#x27;big&#x27;,R:125,k:1.9,g:9.8,L:2.3,tr:.55},
+ willow:{s:&#x27;willow&#x27;,R:120,k:1.15,g:11,L:4.6,tr:1.5,fx:2,tail:[.9,.42,.1],gain:.9},
+ crown:{s:&#x27;ball&#x27;,R:140,k:1.35,g:10,L:4.0,tr:1.1,fx:2,tail:[1,.5,.13],gain:.9},
+ palm:{s:&#x27;palm&#x27;,R:125,k:1.3,g:11,L:2.7,tr:.9,tail:[1,.42,.08],gain:1.3},
+ ring:{s:&#x27;ring&#x27;,R:95,k:2,g:9.8,L:2.0,tr:.2,face:1,gain:3},heart:{s:&#x27;heart&#x27;,R:95,k:2.2,g:7,L:2.5,tr:.14,face:1,gain:3},star:{s:&#x27;star&#x27;,R:100,k:2.2,g:7,L:2.5,tr:.14,face:1,gain:3},smile:{s:&#x27;smile&#x27;,R:95,k:2.2,g:7,L:2.5,tr:.14,face:1,gain:3},
+ strobe:{s:&#x27;ball&#x27;,R:110,k:1.7,g:9,L:3.3,tr:.06,fx:1},crackle:{s:&#x27;ball&#x27;,R:105,k:1.9,g:9.8,L:1.7,tr:.4,fx:3,tail:[.9,.4,.1]},
+ cross:{s:&#x27;cross&#x27;,R:115,k:1.5,g:9.8,L:1.9,tr:.4,split:.62,gain:2.4},
+ mine:{s:&#x27;mine&#x27;,R:120,k:1.2,g:14,L:2.2,tr:.5,ground:1},small:{s:&#x27;small&#x27;,R:62,k:2.3,g:9.8,L:1.5,tr:.22},
+ word:{s:&#x27;word&#x27;,R:150,k:3.4,g:1.6,L:3.4,tr:.07,face:1,gain:2.2},digit:{s:&#x27;word&#x27;,R:78,k:5,g:1,L:1.25,tr:.06,face:1,gain:1.8}};
+let realDelay=true;let shells=[],smoke=[],sounds=[],now=0;
+// fire(kind, burst time, {x,h,z,c,c2,...}) : everything about a shell is decided here, once
+function fire(kind,at,o={}){const k=o.k?{...K[kind],...o.k}:K[kind],p1=[o.x??rr(-300,300),k.ground?2:o.h??rr(170,300),o.z??rr(-700,-560)],rise=k.ground?0:o.rise??1.9;
+ const s={k,kind,at,rise,p1,p0:[p1[0]*.55+rr(-12,12),1,p1[2]],R:k.R*(o.size||1),c0:C[o.c]||o.c||C[pick(Object.keys(C))],shape:k.s===&#x27;word&#x27;?word(o.text):SH[k.s],seed:rnd()*100,gain:(k.gain||1)*(o.gain||1),L:k.L*(o.L||1),quiet:o.quiet,noRise:o.noRise,change:o.c2?.5:9};
+ s.c1=C[o.c2]||o.c2||s.c0;if(k.s===&#x27;word&#x27;)s.R*=s.shape.wide*(o.size?1:1);s.tilt=k.s===&#x27;word&#x27;?[0,0]:k.face?[rr(-.12,.12),rr(-.3,.3)]:[rr(0,3),rr(0,3)];if(k.ground||k.s===&#x27;palm&#x27;)s.tilt[0]=0;
+ shells.push(s);const e=eye;const d=(a,b)=&gt;Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+ if(!o.quiet){const D=d(p1,e),v=realDelay?D/343:0;if(!k.ground)sounds.push({at:at-rise+(realDelay?d(s.p0,e)/343:0),k:&#x27;lift&#x27;,d:D,x:p1[0]});sounds.push({at:at+v,k:kind===&#x27;small&#x27;||kind===&#x27;digit&#x27;?&#x27;pop&#x27;:k.ground?&#x27;lift&#x27;:&#x27;boom&#x27;,d:D,x:p1[0],s:Math.min(200,s.R)/105,v:rnd()});if(k.fx===3)sounds.push({at:at+v+k.L*.92,k:&#x27;crackle&#x27;,d:D,x:p1[0],v:rnd()});if(k.fx===2)sounds.push({at:at+v+.5,k:&#x27;fizz&#x27;,d:D,x:p1[0],v:rnd()})}
+ if(!k.ground&amp;&amp;kind!==&#x27;digit&#x27;)for(let i=0;i&lt;3;i++)smoke.push({at:at+.05,p:[p1[0]+rr(-35,35),p1[1]+rr(-30,25),p1[2]+rr(-20,20)],r:rr(28,46),n:[rr(1,90),rr(1,90)]});return s}
+
+// ---------- camera
+let eye=[0,3,60],look=[0,.235],view=&#x27;shore&#x27;,droneT=0,drag=0,vShore=1;
+const mul=(a,b)=&gt;{const o=new Float32Array(16);for(let i=0;i&lt;4;i++)for(let j=0;j&lt;4;j++)for(let k=0;k&lt;4;k++)o[j*4+i]+=a[k*4+i]*b[j*4+k];return o};
+function inv(m){const a=[...m],o=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];for(let c=0;c&lt;4;c++){let p=c;for(let r=c;r&lt;4;r++)if(Math.abs(a[c*4+r])&gt;Math.abs(a[c*4+p]))p=r;for(let k=0;k&lt;4;k++){[a[k*4+c],a[k*4+p]]=[a[k*4+p],a[k*4+c]];[o[k*4+c],o[k*4+p]]=[o[k*4+p],o[k*4+c]]}const d=a[c*4+c];for(let k=0;k&lt;4;k++){a[k*4+c]/=d;o[k*4+c]/=d}for(let r=0;r&lt;4;r++)if(r!==c){const f=a[c*4+r];for(let k=0;k&lt;4;k++){a[k*4+r]-=f*a[k*4+c];o[k*4+r]-=f*o[k*4+c]}}}return new Float32Array(o)}
+let cam={};
+function camera(){const asp=W/H,t=now;if(view===&#x27;drone&#x27;){const u=t-droneT,a=1.15*Math.cos(u*.13),r=310+250*Math.cos(u*.21); // stay on the river side: the first path went through the city
+  eye=[Math.sin(a)*r,150+95*Math.sin(u*.17+.4),-630+Math.cos(a)*r]}else eye=[Math.sin(t*.05)*4,3,60];
+ let yaw=look[0],pit=look[1];if(view===&#x27;drone&#x27;){const d=[-eye[0],225-eye[1],-630-eye[2]];yaw+=Math.atan2(d[0],-d[2]);pit+=Math.atan2(d[1],Math.hypot(d[0],d[2]))-.235}
+ const vf=asp&gt;1?.70:Math.min(1.15,2*Math.atan(Math.tan(.30)/asp)),f=1/Math.tan(vf/2),n=1,z=6000,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
+ const F=[sy*cp,sp,-cy*cp],X=[cy,0,sy],Y=[-sy*sp,cp,cy*sp],D=(a)=&gt;-(a[0]*eye[0]+a[1]*eye[1]+a[2]*eye[2]);
+ const V=[X[0],Y[0],-F[0],0,X[1],Y[1],-F[1],0,X[2],Y[2],-F[2],0,D(X),D(Y),-D(F),1],P=[f/asp,0,0,0,0,f,0,0,0,0,(z+n)/(n-z),-1,0,0,2*z*n/(n-z),0];const vp=mul(P,V);cam={vp,inv:inv(vp),X,Y,F,tan:Math.tan(vf/2),asp}}
+
+// ---------- the city&#x27;s buildings
+let cityB;if(gl){const s0=seed;seed=4242;const a=[],b=[];const add=(x,z,w,h,d,id,on,al)=&gt;{a.push(x,z,w,id);b.push(h,d,on,al)};add(0,-1010,4200,7,20,-1,0,0);
+ for(let i=0;i&lt;230;i++){const x=rr(-1900,1900),c=Math.exp(-(((x-140)/420)**2))+.55*Math.exp(-(((x+760)/260)**2)),row=rnd();add(x,-1060-row*520,rr(26,58),18+rr(10,60)+c*rr(20,190)*(.5+row*.7),rr(26,50),rnd()*50+1,rr(.12,.5),0)}seed=s0;
+ cityB={v:gl.createVertexArray(),n:a.length/4};gl.bindVertexArray(cityB.v);for(const[l,d]of[[0,a],[gl.getAttribLocation(city.p,&#x27;aE&#x27;),b]]){gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(l,1)}}
+const vao=gl&amp;&amp;gl.createVertexArray(),none=gl&amp;&amp;gl.createVertexArray();
+
+// ---------- draw one frame
+let count=0;
+function sparks(flip,rw,rh){count=0;gl.bindVertexArray(vao);gl.enableVertexAttribArray(0);gl.vertexAttribDivisor(0,1);
+ for(const pass of flip&gt;0?[ribbon,heads]:[ribbon]){gl.useProgram(pass.p);const u=pass.u;gl.uniformMatrix4fv(u.uVP,false,cam.vp);gl.uniform2f(u.uRes,rw,rh);gl.uniform1f(u.uFlip,flip);
+  for(const s of shells){const k=s.k,T=now-s.at;
+   if(T&lt;0){if(s.noRise||k.ground||T&lt;-s.rise)continue;gl.uniform1i(u.uKind,1);gl.uniform2f(u.uTurn,0,0);gl.uniform1f(u.uT,T+s.rise);gl.uniform1f(u.uLife,s.rise+.01);gl.uniform1f(u.uTrail,.5);gl.uniform3fv(u.uP0,s.p0);gl.uniform3fv(u.uP1,s.p1);gl.uniform1f(u.uK,1);gl.uniform1f(u.uG,0);gl.uniform1f(u.uR,0);gl.uniform1f(u.uSplit,0);gl.uniform1f(u.uSeed,s.seed);gl.uniform3fv(u.uC0,C.gold);gl.uniform3fv(u.uC1,C.gold);if(u.uCt)gl.uniform3f(u.uCt,1,.45,.12);gl.uniform1f(u.uGain,1.5);gl.uniform1f(u.uChange,9);gl.uniform1f(u.uFx,2);put(SH.one,pass);continue}
+   if(T&gt;s.L*1.2+Math.max(k.tr,.6))continue;if(k.s===&#x27;word&#x27;&amp;&amp;!s.aimed){s.aimed=1;if(view===&#x27;drone&#x27;)s.tilt=[0,Math.atan2(eye[0]-s.p1[0],eye[2]-s.p1[2])]} // turn writing to face the viewer
+   gl.uniform2fv(u.uTurn,s.tilt);gl.uniform1i(u.uKind,0);gl.uniform1f(u.uT,T);gl.uniform1f(u.uLife,s.L);gl.uniform1f(u.uTrail,Math.min(k.tr,T+.02));gl.uniform3fv(u.uP0,s.p1);gl.uniform1f(u.uK,k.k);gl.uniform1f(u.uG,k.g);gl.uniform1f(u.uR,s.R);gl.uniform1f(u.uSplit,k.split||0);gl.uniform1f(u.uSeed,s.seed);gl.uniform3fv(u.uC0,s.c0);gl.uniform3fv(u.uC1,s.c1);if(u.uCt)gl.uniform3fv(u.uCt,k.tail||[0,0,0]);gl.uniform1f(u.uGain,2.6*s.gain);gl.uniform1f(u.uChange,s.change);gl.uniform1f(u.uFx,k.fx||0);put(s.shape,pass)}}
+ function put(b,pass){gl.bindBuffer(gl.ARRAY_BUFFER,b.b);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);count+=pass===ribbon?b.n:0;pass===ribbon?gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,32,b.n):gl.drawArraysInstanced(gl.POINTS,0,1,b.n)}}
+function drawFrame(){resize();camera();shells=shells.filter(s=&gt;now&lt;s.at+s.L*1.2+1.6);smoke=smoke.filter(s=&gt;now&lt;s.at+14).slice(-110);
+ const L=shells.filter(s=&gt;now&gt;=s.at&amp;&amp;now&lt;s.at+s.L).map(s=&gt;{const T=now-s.at,e=(1.6*Math.exp(-T*9)+Math.exp(-T*1.1)*(1-T/s.L))*Math.min(2,s.shape.n/220)*s.gain;return{p:s.p1,c:(T/s.L&gt;s.change?s.c1:s.c0).map(v=&gt;v*e*5),e}}).sort((a,b)=&gt;b.e-a.e);
+ const LP=new Float32Array(12),LC=new Float32Array(12);L.slice(0,4).forEach((l,i)=&gt;{LP.set(l.p,i*3);LC.set(l.c,i*3)});
+ gl.disable(gl.BLEND);const scene=(rt,flip)=&gt;{gl.bindFramebuffer(gl.FRAMEBUFFER,rt.f);gl.viewport(0,0,rt.w,rt.h);gl.clearColor(0,0,0,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+  gl.useProgram(city.p);gl.bindVertexArray(cityB.v);gl.uniformMatrix4fv(city.u.uVP,false,cam.vp);gl.uniform1f(city.u.uFlip,flip);gl.uniform3fv(city.u.uLP,LP);gl.uniform3fv(city.u.uLC,LC);gl.drawArraysInstanced(gl.TRIANGLES,0,30,cityB.n);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);sparks(flip,rt.w,rt.h);
+  gl.useProgram(puff.p);gl.bindVertexArray(none);gl.uniformMatrix4fv(puff.u.uVP,false,cam.vp);gl.uniform3fv(puff.u.uX,cam.X);gl.uniform3fv(puff.u.uY,cam.Y);gl.uniform1f(puff.u.uFlip,flip);gl.uniform2f(puff.u.uN,0,0);
+  for(const s of shells){const T=now-s.at;if(T&lt;0||T&gt;.3)continue;const e=Math.exp(-T*15)*(s.k.face?.3:s.k.ground?.3:1.15);gl.uniform4f(puff.u.uPos,...s.p1,Math.min(200,s.R)*(s.k.ground?.2:.6));gl.uniform3f(puff.u.uC,e*(.6+s.c0[0]),e*(.6+s.c0[1]),e*(.6+s.c0[2]));gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}};
+ scene(RT.m,-.34);const n0=count;scene(RT.a,1);
+ gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,RT.s.f);gl.viewport(0,0,RT.s.w,RT.s.h);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(puff.p);gl.uniform1f(puff.u.uFlip,1);
+ for(const s of smoke){const T=now-s.at;if(T&lt;0)continue;const r=s.r*(1+1.1*Math.sqrt(T)),p=[s.p[0]+T*4.5,s.p[1]-T*1.2,s.p[2]],a=.036*Math.min(1,T*2)*Math.pow(1-T/14,1.5);let c=[.02,.02,.03];for(const l of L.slice(0,10)){const d2=(l.p[0]-p[0])**2+(l.p[1]-p[1])**2+(l.p[2]-p[2])**2,f=6000/(d2+6000);c=c.map((v,i)=&gt;v+l.c[i]*f)}
+  const D=(p[0]-eye[0])*cam.F[0]+(p[1]-eye[1])*cam.F[1]+(p[2]-eye[2])*cam.F[2];if(D&lt;r*1.2)continue;gl.uniform4f(puff.u.uPos,...p,r);gl.uniform3f(puff.u.uC,c[0]*a,c[1]*a,c[2]*a);gl.uniform2f(puff.u.uN,...s.n);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ gl.disable(gl.BLEND);const step=(pg,src,dst,th,add)=&gt;{gl.useProgram(pg.p);gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);gl.viewport(0,0,dst.w,dst.h);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src.t);gl.uniform1i(pg.u.uA,0);gl.uniform2f(pg.u.uPx,1/src.w,1/src.h);gl.uniform1f(pg.u.uTh,th);add?gl.enable(gl.BLEND):gl.disable(gl.BLEND);gl.drawArrays(gl.TRIANGLES,0,3)};
+ let p=RT.a;for(const b of RT.b){step(down,p,b,0);p=b}for(let i=RT.b.length-1;i&gt;0;i--)step(up,RT.b[i],RT.b[i-1],1.15,1);gl.disable(gl.BLEND);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.useProgram(fin.p);const u=fin.u;[[RT.a,&#x27;uA&#x27;],[RT.b[0],&#x27;uB&#x27;],[RT.m,&#x27;uM&#x27;],[RT.s,&#x27;uS&#x27;]].forEach(([r,n],i)=&gt;{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,r.t);gl.uniform1i(u[n],i)});gl.uniformMatrix4fv(u.uInv,false,cam.inv);gl.uniform3fv(u.uEye,eye);gl.uniform3fv(u.uLP,LP);gl.uniform3fv(u.uLC,LC);gl.uniform1f(u.uNow,now%1000);gl.uniform1f(u.uExp,1.05);gl.uniform1f(u.uFade,1);gl.uniform2f(u.uRes,W,H);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0)}
+
+// ---------- sound: every bang is made from noise and a falling tone, and arrives as late as it would in real life
+let ac,out,verb,B={},musicOut;
+function bang(sr,sec,f){const n=Math.floor(sr*sec),b=new Float32Array(n);f(b,n,sr);let m=0;for(const v of b)m=Math.max(m,Math.abs(v));for(let i=0;i&lt;n;i++)b[i]/=m||1;return b}
+const hiss=(b,n,sr,cut,amp)=&gt;{let y=0;const a=1-Math.exp(-TAU*cut/sr);for(let i=0;i&lt;n;i++){y+=a*(Math.random()*2-1-y);b[i]+=y*amp(i/sr)*Math.sqrt(sr/cut)*.35}};
+function audio(ctx){ac=ctx;const sr=ctx.sampleRate,mk=f=&gt;{const b=ctx.createBuffer(1,f.length,sr);b.copyToChannel(f,0);return b};
+ const boom=k=&gt;mk(bang(sr,2.6,(b,n)=&gt;{hiss(b,n,sr,900*k,t=&gt;Math.exp(-t*13));hiss(b,n,sr,150*k,t=&gt;1.2*Math.exp(-t*3.4));for(let i=0;i&lt;n;i++){const t=i/sr;b[i]+=1.5*Math.exp(-t*7)*Math.sin(TAU*(34*t+7*k*(1-Math.exp(-t*16))))}const e=[[.31,.28],[.52,.18],[.83,.12],[1.2,.07]];const c=b.slice();for(const[d,g]of e){const o=Math.floor(d*k*sr);for(let i=o;i&lt;n;i++)b[i]+=c[i-o]*g}for(let i=0;i&lt;n;i++)b[i]*=Math.min(1,(n-i)/sr/.4)}));
+ B={boom:[boom(1),boom(1.18),boom(.86),boom(1.08)],pop:[mk(bang(sr,.5,(b,n)=&gt;{hiss(b,n,sr,1800,t=&gt;Math.exp(-t*30));hiss(b,n,sr,300,t=&gt;Math.exp(-t*12))}))],
+  lift:[mk(bang(sr,.7,(b,n)=&gt;{hiss(b,n,sr,420,t=&gt;Math.exp(-t*14));for(let i=0;i&lt;n;i++){const t=i/sr;b[i]+=Math.exp(-t*14)*Math.sin(TAU*(60*t+3*(1-Math.exp(-t*20))))}}))],
+  crackle:[mk(bang(sr,1.2,(b,n)=&gt;{for(let j=0;j&lt;150;j++){const o=Math.floor(Math.pow(Math.random(),1.3)*n*.85),g=.3+Math.random();for(let i=0;i&lt;sr*.012&amp;&amp;o+i&lt;n;i++)b[o+i]+=g*(Math.random()*2-1)*Math.exp(-i/sr*420)}}))],
+  fizz:[mk(bang(sr,3.2,(b,n)=&gt;{hiss(b,n,sr,7000,t=&gt;Math.min(1,t*3)*Math.exp(-t*.9)*(.6+.4*Math.random()))}))]};
+ const lim=ctx.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=6;lim.attack.value=.004;lim.release.value=.25;const post=ctx.createGain();post.gain.value=.6;lim.connect(post);post.connect(ctx.destination);out=ctx.createGain();out.gain.value=.85;out.connect(lim);
+ const ir=ctx.createBuffer(2,sr*2.4,sr);for(let c=0;c&lt;2;c++){const d=ir.getChannelData(c);let y=0;for(let i=0;i&lt;d.length;i++){y+=.35*(Math.random()*2-1-y);d[i]=y*Math.exp(-i/sr*2.4)}}verb=ctx.createConvolver();verb.buffer=ir;const wet=ctx.createGain();wet.gain.value=.5;verb.connect(wet);wet.connect(out)}
+const LEVEL={boom:.95,pop:.4,lift:.22,crackle:.30,fizz:.06};
+function hear(e,when){const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter(),p=ac.createStereoPanner(),b=B[e.k];s.buffer=b[Math.floor((e.v||0)*b.length)];s.playbackRate.value=1/Math.pow(e.s||1,.5);
+ g.gain.value=LEVEL[e.k]*Math.min(2.2,680/Math.max(120,e.d))*(e.s||1);f.type=&#x27;lowpass&#x27;;f.frequency.value=Math.min(16000,5.5e6/e.d);p.pan.value=Math.max(-.7,Math.min(.7,e.x/450));s.connect(f);f.connect(g);g.connect(p);p.connect(out);s.start(when)}
+
+// ---------- the show: Auld Lang Syne, one shell for every note
+// Sound needs time to cross the water. All the show&#x27;s shells burst 750 meters away, so every bang is 2.19 seconds late.
+// The music&#x27;s beat is exactly a third of that, which puts every late bang back on the beat.
+const FAR=750,BEAT=FAR/343/3;
+const VERSE=[[60,1],[65,1.5],[65,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[65,.5],[69,1],[72,1],[74,3],[74,1],[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[62,.5],[62,1],[60,1],[65,3]];
+const CHORUS=[[74,1],[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[74,1],[72,1.5],[69,.5],[69,1],[72,1],[74,3],[74,1],[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[62,.5],[62,1],[60,1],[65,3]];
+const F_=[41,65,69,72],C7=[36,64,67,70],Bb=[46,65,70,74],CH=[[F_,4],[C7,4],[F_,4],[Bb,4],[F_,4],[C7,4],[Bb,2],[C7,2],[F_,3]];
+const HUE={60:&#x27;red&#x27;,62:&#x27;orange&#x27;,65:&#x27;yellow&#x27;,67:&#x27;green&#x27;,69:&#x27;teal&#x27;,72:&#x27;blue&#x27;,74:&#x27;purple&#x27;};
+function show(T0,o={}){ // T0 is the moment of midnight
+ const at=(x,h)=&gt;60-Math.sqrt(FAR*FAR-x*x-(h-3)*(h-3)),S=(t,k,x,h,p={})=&gt;fire(k,t,{x,h,z:at(x,h),...p}),M=(t,x,p)=&gt;fire(&#x27;mine&#x27;,t,{x,z:at(x,2),...p});
+ for(let i=10;i&gt;0;i--)fire(&#x27;digit&#x27;,T0-i,{x:0,h:205,z:-600,text:String(i),c:i&gt;3?&#x27;gold&#x27;:&#x27;red&#x27;,rise:.8,size:1.35});
+ fire(&#x27;word&#x27;,T0,{x:0,h:235,z:-600,text:o.year||&#x27;2027&#x27;,c:&#x27;silver&#x27;,c2:&#x27;gold&#x27;,size:1.75,L:1.15,rise:.9});
+ for(const x of[-345,345])for(const d of[0,.7])S(T0+.05+d,&#x27;crown&#x27;,x*(1-d*.12),250-d*150,{c:&#x27;gold&#x27;,size:.85});for(let i=0;i&lt;9;i++)M(T0+Math.abs(i-4)*.09,(i-4)*85,{c:pick([&#x27;red&#x27;,&#x27;gold&#x27;,&#x27;silver&#x27;])});
+ const b0=T0+4*BEAT,play=[];let b=0;const beat=n=&gt;b0+n*BEAT;
+ for(const[m,l]of VERSE){play.push([b,m,l,0]);const x=(m-67)*34+rr(-14,14),h=185+(m-60)*8;S(beat(b),l&gt;2?&#x27;chrys&#x27;:&#x27;peony&#x27;,x,h,{c:HUE[m],size:l&gt;=3?1.2:l&lt;1?.55:.82});if(l&gt;2){S(beat(b+1),&#x27;ring&#x27;,-230,230,{c:&#x27;pink&#x27;});S(beat(b+2),&#x27;ring&#x27;,230,230,{c:&#x27;teal&#x27;})}b+=l}
+ for(let bar=0;bar&lt;8;bar+=2)M(beat(1+bar*4),bar%4?-300:300,{c:&#x27;silver&#x27;,gain:.6});
+ if(o.name)fire(&#x27;word&#x27;,beat(30),{x:0,h:285,z:-560,text:o.name,c:&#x27;pink&#x27;,c2:&#x27;gold&#x27;,size:1.35,L:1.1});
+ const c1=b;CHORUS.forEach(([m,l],i)=&gt;{play.push([b,m,l,1]);const x=(i%2?1:-1)*(70+(i*53)%230),h=205+(m-60)*7,kinds=[&#x27;peony&#x27;,&#x27;chrys&#x27;,&#x27;cross&#x27;,&#x27;strobe&#x27;,&#x27;palm&#x27;,&#x27;crackle&#x27;];S(beat(b),l&gt;2?&#x27;willow&#x27;:kinds[i%6],x,h,{c:HUE[m],c2:i%3===0?&#x27;silver&#x27;:0,size:l&lt;1?.7:1.1});if(l&gt;=1.5){S(beat(b),&#x27;peony&#x27;,-x,h-25,{c:HUE[m],size:.8});S(beat(b),&#x27;small&#x27;,-x,h-25,{c:&#x27;silver&#x27;,quiet:1,noRise:1})}if(l&gt;2){S(beat(b+1),i&lt;20?&#x27;heart&#x27;:&#x27;star&#x27;,-190,220,{c:&#x27;red&#x27;});S(beat(b+1),i&lt;20?&#x27;heart&#x27;:&#x27;star&#x27;,190,220,{c:&#x27;red&#x27;})}b+=l});
+ for(let q=1;q&lt;32;q+=4)for(const x of[-340,340])M(beat(c1+q),x,{c:pick([&#x27;blue&#x27;,&#x27;purple&#x27;,&#x27;green&#x27;])});
+ const c2=b;CHORUS.forEach(([m,l],i)=&gt;{play.push([b,m+2,l,2]);const n=l&lt;1?1:3;for(let j=0;j&lt;n;j++){const x=(j-1)*210+rr(-60,60)+(n===1?210*(i%2*2-1)+210:0),h=rr(200,320);S(beat(b)+j*.02,pick([&#x27;peony&#x27;,&#x27;chrys&#x27;,&#x27;cross&#x27;,&#x27;crackle&#x27;,&#x27;strobe&#x27;,&#x27;peony&#x27;]),x,h,{c:j===1?HUE[m]:pick(Object.keys(C)),c2:rnd()&lt;.35?&#x27;silver&#x27;:0,size:rr(.9,1.35)})}if(l&gt;2)for(let j=0;j&lt;5;j++)S(beat(b+j*.5),&#x27;crown&#x27;,(j%2?1:-1)*j*75,260,{c:&#x27;gold&#x27;});b+=l});
+ for(let q=1;q&lt;30;q++)M(beat(c2+q),((q*2)%9-4)*85,{c:pick([&#x27;gold&#x27;,&#x27;red&#x27;,&#x27;silver&#x27;,&#x27;blue&#x27;])});
+ for(let q=0;q&lt;22;q++)S(beat(c2+17+q*.5),pick([&#x27;small&#x27;,&#x27;small&#x27;,&#x27;peony&#x27;]),rr(-340,340),rr(130,210),{c:pick(Object.keys(C)),size:rr(.8,1.2),quiet:q%2});
+ const E=beat(b);for(let j=0;j&lt;9;j++)S(E-3*BEAT+j*.12,&#x27;willow&#x27;,(j-4)*88,245+18*Math.cos((j-4)*.8),{c:&#x27;gold&#x27;,size:1.35,L:1.35});
+ fire(&#x27;word&#x27;,E+.2,{x:0,h:285,z:-560,text:&#x27;HAPPY NEW YEAR&#x27;,c:&#x27;silver&#x27;,c2:&#x27;gold&#x27;,size:1.6,L:1.5});for(let j=0;j&lt;5;j++)S(E+.25,&#x27;crown&#x27;,(j-2)*170,200,{c:&#x27;gold&#x27;,L:1.2});
+ if(ac)music(play,b0,b);return{T0,b0,end:E+7,c1:beat(c1),c2:beat(c2)}}
+
+function music(play,b0,len){const T=x=&gt;ac.currentTime+(b0-now)+x*BEAT,o=musicOut=ac.createGain();o.gain.value=.55;o.connect(out);o.connect(verb);const hz=m=&gt;440*2**((m-69)/12);
+ const tone=(t,m,d,type,g,cut,att=.01,det=0)=&gt;{const a=ac.createOscillator(),v=ac.createGain(),f=ac.createBiquadFilter();a.type=type;a.frequency.value=hz(m);a.detune.value=det;f.type=&#x27;lowpass&#x27;;f.frequency.setValueAtTime(cut*.6,t);f.frequency.linearRampToValueAtTime(cut,t+att+.05);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+att);v.gain.setValueAtTime(g,t+Math.max(att,d*.55));v.gain.exponentialRampToValueAtTime(.0008,t+d);a.connect(f);f.connect(v);v.connect(o);a.start(t);a.stop(t+d+.05)};
+ const bell=(t,m,g)=&gt;{for(const[r,a,d]of[[1,1,1.8],[2,.35,1.1],[3.01,.18,.6],[5.4,.08,.25]]){const s=ac.createOscillator(),v=ac.createGain();s.frequency.value=hz(m)*r;v.gain.setValueAtTime(g*a,t);v.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(v);v.connect(o);s.start(t);s.stop(t+d)}};
+ const hit=(t,k,g,rate=1)=&gt;{const s=ac.createBufferSource(),v=ac.createGain();s.buffer=B[k][0];s.playbackRate.value=rate;v.gain.value=g;s.connect(v);v.connect(o);s.start(t)};
+ for(const[b,m,l,p]of play){const t=T(b),d=l*BEAT*1.02;if(p===0){bell(t,m+12,.17);tone(t,m,d,&#x27;triangle&#x27;,.09,2200,.04)}else{for(const c of[-7,7])tone(t,m,d,&#x27;sawtooth&#x27;,.075,p===2?3800:2700,.025,c);tone(t,m-12,d,&#x27;sawtooth&#x27;,.045,1700,.03);bell(t,m+12,p===2?.12:.07);if(p===2)tone(t,m+12,d,&#x27;sawtooth&#x27;,.035,5200,.03)}}
+ for(let v=0;v&lt;3;v++){let b=v*32+1;const tr=v===2?2:0;for(const[c,l]of CH){const last=v===2&amp;&amp;b&gt;=93,d=(last?7:l)*BEAT;c.slice(1).forEach((m,i)=&gt;{tone(T(b),m-12+tr,d*1.04,&#x27;sawtooth&#x27;,v?.032:.022,v?1300:800,.18,i*5-5);if(v)tone(T(b),m+tr,d*1.04,&#x27;triangle&#x27;,.028,2200,.12)});
+   for(let q=0;q&lt;l;q+=v?1:2)tone(T(b+q),c[0]+tr,BEAT*(v?.95:1.9),&#x27;triangle&#x27;,.20,600,.015);if(v){for(let q=0;q&lt;l;q++){hit(T(b+q),&#x27;lift&#x27;,q%2?.16:.42,.8);if(q%2)hit(T(b+q),&#x27;pop&#x27;,.20,1.3);if(v===2)for(const h of[0,.5])hit(T(b+q+h),&#x27;pop&#x27;,.05,3.2)}}b+=l}
+  if(v&lt;2)for(let q=0;q&lt;8;q++)hit(T(v*32+31+q*.25-.5),&#x27;pop&#x27;,.03+.022*q,1.2)}
+ hit(T(len-3),&#x27;fizz&#x27;,.35,1.4);hit(T(len-3),&#x27;lift&#x27;,.6,.6)}
+</pre></details>
+<details><summary>The buttons and the clock: ui.js (5,365 characters)</summary><p>Midnight, names, the drone button and the frame loop. <button data-c="ui-js">Copy</button></p><pre class="wrap" id="ui-js">// Buttons, the midnight clock and the frame loop.
+&#x27;use strict&#x27;;
+let running=null,started=false,soundOn=true,lastMove=0,slow=0,frames=0;
+const clean=s=&gt;s.replace(/\s+/g,&#x27; &#x27;).trim().slice(0,22).toUpperCase();
+const nameBox=$(&#x27;#name&#x27;);try{const m=location.hash.match(/name=([^&amp;]*)/);if(m){nameBox.value=clean(decodeURIComponent(m[1]));$(&#x27;#hello&#x27;).textContent=&#x27;Somebody sent you a firework. &#x27;+$(&#x27;#hello&#x27;).textContent}}catch{}
+const midnight=()=&gt;new Date(new Date().getFullYear()+1,0,1),left=()=&gt;(midnight()-Date.now())/1000;
+let doneYear=0;
+function startShow(T0,year){if(running&amp;&amp;now&lt;running.end)return;shells=[];sounds=[];running=show(T0,{name:clean(nameBox.value),year:String(year)})}
+function clock(){const s=left(),d=new Date(),y=d.getFullYear(),into=(d-new Date(y,0,1))/1000;let t=&#x27;&#x27;;
+ const soon=running&amp;&amp;now&lt;running.T0||s&lt;60&amp;&amp;!running;document.body.classList.toggle(&#x27;final&#x27;,!!soon);
+ if(running&amp;&amp;now&lt;running.end)t=now&lt;running.T0?&#x27;0:&#x27;+String(Math.ceil(running.T0-now)).padStart(2,&#x27;0&#x27;):&#x27;&#x27;;else if(s&lt;60)t=&#x27;0:&#x27;+String(Math.ceil(s)).padStart(2,&#x27;0&#x27;);else if(s&gt;86400*2)t=`${Math.floor(s/86400)} days until the next midnight show`;else{const h=Math.floor(s/3600),m=Math.floor(s/60%60),q=Math.floor(s%60),z=n=&gt;String(n).padStart(2,&#x27;0&#x27;);t=`The show starts by itself in ${h}:${z(m)}:${z(q)}. Leave this page open.`}
+ if($(&#x27;#count&#x27;).textContent!==t)$(&#x27;#count&#x27;).textContent=t;
+ if(started&amp;&amp;s&lt;14&amp;&amp;s&gt;0&amp;&amp;doneYear!==y+1){doneYear=y+1;running=null;startShow(now+s,y+1)}
+ else if(started&amp;&amp;into&lt;900&amp;&amp;doneYear!==y&amp;&amp;doneYear!==y+1){doneYear=y;running=null;startShow(now+13,y)}} // the page was asleep at midnight: run it now
+function frame(ms){now=ms/1000;clock();if(started&amp;&amp;ac)for(let i=sounds.length-1;i&gt;=0;i--){const e=sounds[i];if(e.at&lt;now+.12){sounds.splice(i,1);if(soundOn&amp;&amp;e.at&gt;now-.3)hear(e,ac.currentTime+Math.max(0,e.at-now))}}
+ const t=performance.now();drawFrame();document.body.classList.toggle(&#x27;idle&#x27;,started&amp;&amp;now-lastMove&gt;4&amp;&amp;document.activeElement!==nameBox);
+ frames++;const gap=ms-(frame.p||ms);frame.p=ms;if(gap&lt;200)slow+=(gap-slow)*.05;if(frames&gt;90&amp;&amp;slow&gt;25&amp;&amp;scale&gt;.4){scale*=.82;frames=0} // too slow for this device: draw fewer pixels
+ requestAnimationFrame(frame)}
+function attract(){if(!started&amp;&amp;!CAP){const t=now+2;fire(pick([&#x27;peony&#x27;,&#x27;chrys&#x27;,&#x27;willow&#x27;,&#x27;ring&#x27;]),t,{quiet:1});setTimeout(attract,1700)}}
+if(gl&amp;&amp;!CAP){requestAnimationFrame(frame);setTimeout(attract,100)}
+const awake=()=&gt;{if(started&amp;&amp;document.visibilityState===&#x27;visible&#x27;)navigator.wakeLock?.request(&#x27;screen&#x27;).catch(()=&gt;{})};document.addEventListener(&#x27;visibilitychange&#x27;,awake);
+$(&#x27;#go&#x27;).onclick=()=&gt;{started=true;$(&#x27;#start&#x27;).hidden=true;lastMove=now;audio(new(window.AudioContext||window.webkitAudioContext)());ac.resume();awake();const n=clean(nameBox.value);if(n&amp;&amp;left()&gt;30)fire(&#x27;word&#x27;,now+2.4,{x:0,h:240,z:-560,text:n,c:&#x27;gold&#x27;,size:1.35});else if(left()&gt;30)for(let i=0;i&lt;3;i++)fire([&#x27;peony&#x27;,&#x27;chrys&#x27;,&#x27;crown&#x27;][i],now+2+i*.6,{x:(i-1)*180,h:240,c:[&#x27;red&#x27;,&#x27;blue&#x27;,&#x27;gold&#x27;][i]})};
+$(&#x27;#bar&#x27;).onsubmit=e=&gt;{e.preventDefault();const n=clean(nameBox.value);if(!n){nameBox.focus();return}nameBox.blur();fire(&#x27;word&#x27;,now+1.9,{x:0,h:240,z:-560,text:n,c:pick([&#x27;gold&#x27;,&#x27;pink&#x27;,&#x27;teal&#x27;,&#x27;silver&#x27;,&#x27;red&#x27;]),size:1.35});for(const x of[-300,300])fire(&#x27;chrys&#x27;,now+2.3,{x,h:210})};
+$(&#x27;#run&#x27;).onclick=()=&gt;{if(running&amp;&amp;now&lt;running.end){running=null;shells=[];sounds=[];if(musicOut)musicOut.disconnect();$(&#x27;#run&#x27;).textContent=&#x27;Run the show now&#x27;;return}running=null;startShow(now+12,midnight().getFullYear())};
+setInterval(()=&gt;{$(&#x27;#run&#x27;).textContent=running&amp;&amp;now&lt;running.end?&#x27;Stop the show&#x27;:&#x27;Run the show now&#x27;},500);
+$(&#x27;#drone&#x27;).onclick=()=&gt;{const d=view!==&#x27;drone&#x27;;view=d?&#x27;drone&#x27;:&#x27;shore&#x27;;droneT=now;look=[0,.235];$(&#x27;#drone&#x27;).textContent=d?&#x27;Back to the shore&#x27;:&#x27;Fly the drone&#x27;};
+$(&#x27;#delay&#x27;).onclick=()=&gt;{realDelay=!realDelay;$(&#x27;#delay&#x27;).textContent=realDelay?&#x27;Bangs: real delay&#x27;:&#x27;Bangs: no delay&#x27;};
+$(&#x27;#mute&#x27;).onclick=()=&gt;{soundOn=!soundOn;$(&#x27;#mute&#x27;).textContent=soundOn?&#x27;Sound on&#x27;:&#x27;Sound off&#x27;;if(ac)soundOn?ac.resume():ac.suspend()};
+$(&#x27;#share&#x27;).onclick=async()=&gt;{const n=clean(nameBox.value);if(!n){nameBox.focus();return}const u=location.origin+location.pathname+&#x27;#name=&#x27;+encodeURIComponent(n);try{await navigator.clipboard.writeText(u);$(&#x27;#share&#x27;).textContent=&#x27;Link copied&#x27;}catch{prompt(&#x27;Copy this link&#x27;,u)}setTimeout(()=&gt;$(&#x27;#share&#x27;).textContent=&#x27;Copy a link to this name&#x27;,2500)};
+for(const e of[&#x27;pointermove&#x27;,&#x27;pointerdown&#x27;,&#x27;keydown&#x27;])addEventListener(e,()=&gt;{lastMove=now});
+let down0=null;const sky=$(&#x27;#sky&#x27;);sky.onpointerdown=e=&gt;{nameBox.blur();down0=[e.clientX,e.clientY,...look,0];sky.setPointerCapture(e.pointerId)};
+sky.onpointermove=e=&gt;{if(!down0)return;const dx=e.clientX-down0[0],dy=e.clientY-down0[1];if(Math.hypot(dx,dy)&gt;12)down0[4]=1;if(down0[4]){const k=2*cam.tan/innerHeight;look=[down0[2]-dx*k,Math.max(-.6,Math.min(1.2,down0[3]+dy*k))]}};
+sky.onpointercancel=()=&gt;down0=null;
+sky.onpointerup=e=&gt;{if(down0&amp;&amp;!down0[4]&amp;&amp;started){ // a tap: send a shell to where the finger pointed
+  const x=(e.clientX/innerWidth*2-1)*cam.tan*cam.asp,y=(1-e.clientY/innerHeight*2)*cam.tan,d=[0,1,2].map(i=&gt;cam.F[i]+cam.X[i]*x+cam.Y[i]*y),r=view===&#x27;drone&#x27;?300:640/Math.max(.3,-d[2]),p=eye.map((v,i)=&gt;v+d[i]*r);
+  fire(pick([&#x27;peony&#x27;,&#x27;peony&#x27;,&#x27;chrys&#x27;,&#x27;willow&#x27;,&#x27;crown&#x27;,&#x27;palm&#x27;,&#x27;ring&#x27;,&#x27;heart&#x27;,&#x27;star&#x27;,&#x27;smile&#x27;,&#x27;strobe&#x27;,&#x27;crackle&#x27;,&#x27;cross&#x27;]),now+1.3,{x:p[0],h:Math.max(60,p[1]),z:p[2],rise:1.3,c2:rnd()&lt;.3?pick(Object.keys(C)):0})}down0=null};
+</pre></details>
+<details><summary>The page: index.html (1,623 characters)</summary><p> <button data-c="index-html">Copy</button></p><pre class="wrap" id="index-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;&gt;
+&lt;title&gt;Midnight Fireworks | Never Code&lt;/title&gt;&lt;meta name=&quot;description&quot; content=&quot;A fireworks show that sets itself off at midnight. Put a name in the sky, or fly a drone through it.&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#07060f&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;fireworks.css&quot;&gt;&lt;/head&gt;&lt;body&gt;
+&lt;canvas id=&quot;sky&quot; aria-label=&quot;Fireworks over a city by the water. Tap the sky to launch one.&quot;&gt;&lt;/canvas&gt;
+&lt;div id=&quot;top&quot;&gt;&lt;p id=&quot;count&quot;&gt;&lt;/p&gt;&lt;/div&gt;
+&lt;div id=&quot;start&quot;&gt;&lt;div&gt;&lt;h1&gt;Midnight Fireworks&lt;/h1&gt;&lt;p id=&quot;hello&quot;&gt;Leave this page open and the show starts by itself at midnight, wherever you are.&lt;/p&gt;&lt;button id=&quot;go&quot;&gt;Light the fuse&lt;/button&gt;&lt;p class=&quot;small&quot;&gt;Turn your sound up. The show has bright flashes. Made for the &lt;a href=&quot;../&quot;&gt;Never Code&lt;/a&gt; video, &lt;a href=&quot;code/&quot;&gt;with all the code&lt;/a&gt;.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;form id=&quot;bar&quot;&gt;&lt;label for=&quot;name&quot;&gt;Put a name in the sky&lt;/label&gt;&lt;input id=&quot;name&quot; maxlength=&quot;22&quot; autocomplete=&quot;off&quot; placeholder=&quot;Type a name&quot;&gt;&lt;button id=&quot;launch&quot;&gt;Launch&lt;/button&gt;
+&lt;div id=&quot;more&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;run&quot;&gt;Run the show now&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;drone&quot;&gt;Fly the drone&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;delay&quot;&gt;Bangs: real delay&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;mute&quot;&gt;Sound on&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;share&quot;&gt;Copy a link to this name&lt;/button&gt;&lt;/div&gt;&lt;/form&gt;
+&lt;div id=&quot;nope&quot;&gt;&lt;p&gt;This browser can&#x27;t draw the fireworks. Try a current version of Chrome, Safari, Edge or Firefox.&lt;/p&gt;&lt;/div&gt;
+&lt;script src=&quot;fireworks.js&quot;&gt;&lt;/script&gt;&lt;script src=&quot;ui.js&quot;&gt;&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+</pre></details>
+<details><summary>The styles: fireworks.css (2,318 characters)</summary><p> <button data-c="fireworks-css">Copy</button></p><pre class="wrap" id="fireworks-css">@font-face{font-family:Bangers;src:url(../assets/Bangers.ttf);font-display:swap}
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{background:#05040c;color:#fff;font:16px/1.4 system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#sky{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#top{position:fixed;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;text-align:center;pointer-events:none;text-shadow:0 1px 6px #000,0 0 2px #000;font-variant-numeric:tabular-nums}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:14px 16px max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+#bar label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#more{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#top,#bar{transition:opacity .5s}.idle #top,.idle #bar{opacity:0}.idle #bar{pointer-events:none}.idle #sky{cursor:none}
+input,button{font:inherit;height:44px;border-radius:8px;border:1px solid #6d6a86;padding:0 14px;color:#fff;background:#12101fe6}input{width:200px;font-size:16px}input::placeholder{color:#b9b5cf}
+button{cursor:pointer;font-weight:600}button:hover{background:#2a2740}#launch,#go{background:#ffb703;color:#1d1626;border-color:#ffb703}#launch:hover,#go:hover{background:#ffd05a}
+:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
+#start,#nope{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:#05040c99}#start h1{font:400 clamp(44px,10vw,104px)/1 Bangers,Impact,sans-serif;letter-spacing:.02em;margin-bottom:14px;text-wrap:balance}#start p{max-width:34em;margin:0 auto 22px;font-size:18px;text-wrap:balance}
+#go{font-size:20px;height:56px;padding:0 34px;margin-bottom:26px}#start .small{font-size:14px;margin:0 auto}a{color:#ffd05a}
+#start:not([hidden])~#bar,#nope,[hidden]{display:none!important}.nogl #nope{display:grid!important}.nogl #start,.nogl #bar{display:none}
+@media(max-width:700px){#more button{height:40px;padding:0 11px;font-size:14px}input{flex:1;min-width:150px}}
+@media(prefers-reduced-motion:reduce){#top,#bar{transition:none}}
+.cap #start,.cap #bar,.cap #top{display:none}
+.final #top{opacity:1;font:700 clamp(40px,6vw,96px)/1.1 system-ui,sans-serif}
+</pre></details>
+<details><summary>Version one, the flat rings</summary><p><button data-c="v1">Copy</button></p><pre class="wrap" id="v1">&lt;!DOCTYPE html&gt;&lt;meta charset=utf-8&gt;&lt;title&gt;Fireworks, version 1&lt;/title&gt;&lt;style&gt;body{margin:0;background:#000;overflow:hidden}&lt;/style&gt;&lt;canvas id=c&gt;&lt;/canvas&gt;&lt;script&gt;
+// Version 1: move every spark a little, every frame, one at a time
+const cv=document.getElementById(&#x27;c&#x27;),c=cv.getContext(&#x27;2d&#x27;);let W=cv.width=innerWidth,H=cv.height=innerHeight,P=[];
+function burst(x,y){const col=`hsl(${Math.random()*360} 100% 60%)`;for(let i=0;i&lt;150;i++){const a=Math.random()*6.283;const s=300;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1.6,col})}}
+function step(dt){for(const p of P){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}P=P.filter(p=&gt;p.life&gt;0)}
+function draw(){c.fillStyle=&#x27;#000&#x27;;c.fillRect(0,0,W,H);for(const p of P){c.fillStyle=p.col;c.fillRect(p.x-3,p.y-3,6,6)}}
+let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+addEventListener(&#x27;pointerdown&#x27;,e=&gt;burst(e.clientX,e.clientY));
+&lt;/script&gt;
+</pre></details></section>
+<script>document.querySelectorAll('button[data-c]').forEach(b=>b.addEventListener('click',()=>navigator.clipboard.writeText(document.getElementById(b.dataset.c).textContent).then(()=>b.textContent='Copied',()=>b.textContent='Select and copy below')))</script>
+<footer><p>Never Code is made by AI: the hosts, the voices, the code and this page. A human dreams up the experiments.</p><p><a href="https://www.youtube.com/@never_code">Never Code on YouTube</a></p></footer>
+</body></html>
