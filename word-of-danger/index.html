@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Word of Danger: a free word puzzle troll game | Never Code</title><meta name="description" content="A free browser troll game where every danger is a word. Knock off one letter and SPEAR becomes PEAR. 23 secret words to find. Works on phones.">
+<meta property="og:title" content="Word of Danger"><meta property="og:description" content="Every danger in this game is a word. Knock off one letter and it changes."><meta property="og:image" content="https://lonnie-developer.github.io/nevercode/assets/shot-word-of-danger.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffb45e"><link rel="stylesheet" href="game.css"></head><body>
+<canvas id="game" tabindex="0" aria-label="A side-scrolling word game. Arrow keys or A and D to run, space to jump. Jump into a letter to knock it off its sign."></canvas>
+<div id="pad" hidden><button id="bl" aria-label="Run left">&#9664;</button><button id="br" aria-label="Run right">&#9654;</button><button id="bj" aria-label="Jump">Jump</button></div>
+<div id="bar" hidden><button id="redo">Reset sign</button><button id="list">Words</button><button id="mute" aria-pressed="false">Sound on</button></div>
+<div id="start" class="over"><div><h1>Word of Danger</h1><p>Whatever a sign says becomes real. The letters are only glued on.</p><button id="go">Start</button>
+<p class="how" id="keys">Arrow keys to run, space to jump.</p><p class="small">Jump into a letter to knock it off. There are 23 secret words.<br>Made for the <a href="../">Never Code</a> video, <a href="code/">with all the code</a>.</p></div></div>
+<div id="words" class="over" hidden><div role="dialog" aria-modal="true" aria-labelledby="wh"><h2 id="wh">Words found</h2><ul id="wl"></ul><p class="small">Pick any sign you have reached to go back to it.</p><button id="close">Back to the game</button></div></div>
+<div id="won" hidden><button id="again">Play again</button><button id="wlist">See your words</button><a href="code/">See how it works</a></div>
+<script src="game.js"></script><script src="ui.js"></script></body></html>
