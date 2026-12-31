@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Hand: first sketch</title><style>
+@font-face{font-family:Comic;src:url(../fonts/comic.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#fffdf6;color:#3a3a42;font:20px/1.35 Comic,cursive;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:3vh 5vw;gap:3vh;background-image:radial-gradient(#d9d5c8 1.4px,transparent 1.5px);background-size:26px 26px}
+.b{border:3px solid #3a3a42;border-radius:255px 14px 225px 16px/16px 225px 14px 255px;padding:14px 22px;background:#fffdf6}
+nav{display:flex;justify-content:space-between;gap:16px}main{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center}
+h1{font-size:clamp(40px,5.4vw,84px);line-height:1;margin:0 0 22px}.l{height:12px;border-radius:9px;background:#c9c6bb;margin:0 0 14px}
+.w{position:relative;aspect-ratio:1;max-height:62vh;justify-self:center;width:min(100%,62vh);border-radius:50%;border:4px solid #3a3a42;display:grid;place-items:center;text-align:center;font-size:30px;background:repeating-linear-gradient(45deg,#fffdf6 0 13px,#eeebe0 13px 15px)}
+.w i{position:absolute;color:#c2272d;font-size:24px;right:-2%;top:-3%;transform:rotate(7deg);background:#fffdf6;padding:2px 8px}
+.r{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:center}.go{display:inline-block;font-size:22px;margin-top:8px}
+@media(max-width:700px){main{grid-template-columns:1fr}.w{width:74vw;order:-1}.w i{right:4%}}
+</style></head><body><nav><div class="b">name goes here</div><div class="b">menu</div></nav>
+<main><div><h1>Big friendly headline</h1><p class="l" style="width:88%"></p><p class="l" style="width:76%"></p><p class="l" style="width:52%"></p><span class="b go">one button. ONE.</span></div><div class="w">a watch,<br>as big as we dare<i>can people see inside it?</i></div></main>
+<div class="r"><div class="b">clean</div><div class="b">mend</div><div class="b">prices</div></div></body></html>

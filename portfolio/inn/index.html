@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Point Inn</title><meta name="description" content="An inn by a lighthouse. Drag the sun to choose the time of day, and choose the weather too."><meta name="theme-color" content="#123">
+<link rel="stylesheet" href="inn.css"></head><body>
+<div class="one"><canvas id="c" role="img" aria-label="A lighthouse and an inn above the sea"></canvas>
+<nav><b>Lantern Point Inn</b><a href="#rooms">Rooms</a></nav>
+<div class="hero"><h1 id="t"></h1><p id="d"></p></div>
+<div class="set"><label for="h"><span>Time</span><input id="h" type="range" min="0" max="24" step="0.01" value="17.6"><output id="ho" for="h"></output></label><label for="w"><span>Weather</span><input id="w" type="range" min="0" max="1" step="0.005" value="0.05"><output id="wo" for="w"></output></label></div></div>
+<div class="two" id="rooms"><h2>Pick a room by its weather</h2><ul><li><button data-h="6.6" data-w="0.1"><b>The East Room</b><span>Sunrise comes straight in. So do the gulls.</span><em>$140</em></button></li><li><button data-h="17.9" data-w="0.15"><b>The West Room</b><span>For people who say they're not crying at the sunset.</span><em>$155</em></button></li><li><button data-h="22" data-w="0.95"><b>The Lamp Room</b><span>Right under the light. Book it for a storm.</span><em>$190</em></button></li></ul><p>Lantern Point is an invented inn. Sparky and Ohm made this website for a Never Code video. <a href="../">See the portfolio</a></p></div>
+<script src="inn.js"></script></body></html>

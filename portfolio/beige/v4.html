@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Only Beige: fourth draft, too dark</title><meta name="description" content="A paint shop that sells one color. The wall is real plaster, or at least it behaves like it."><meta name="theme-color" content="#d8c6a8">
+<style>
+@font-face{font-family:Jost;src:url(../fonts/jost.woff2);font-display:swap}@font-face{font-family:Jost;font-weight:700;src:url(../fonts/jost-b.woff2);font-display:swap}
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:#d8c6a8;color:#463721;font:19px/1.45 Jost,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+header{position:fixed;inset:0 0 auto;padding:26px max(20px,5vw);display:flex;justify-content:space-between;gap:20px;pointer-events:none;font-size:21px}
+.now{position:fixed;left:max(20px,5vw);pointer-events:none;max-width:44ch}.now b{font-size:25px}.now p{margin:4px 0 0}
+#chips{position:fixed;inset:0;pointer-events:none}#chips button{position:absolute;pointer-events:auto;background:none;border:0;border-radius:14px;color:transparent;font-size:1px;cursor:pointer}#chips button:focus-visible{outline:3px solid #463721;outline-offset:3px}
+footer{position:fixed;inset:auto max(20px,5vw) 16px;font-size:15px}footer a{color:inherit}
+@media(max-width:760px){body{font-size:17px}header{font-size:18px;padding-block:20px}footer{font-size:13px;bottom:10px}}
+</style></head><body><canvas id="c" role="img" aria-label="A plaster wall with the word Beige pressed into it"></canvas>
+<header><span>Paint, in the only color</span><span>$38 a tin</span></header><div class="now" aria-live="polite"><b id="n"></b><p id="d"></p></div><div id="chips"></div>
+
+<script src="dark.js"></script></body></html>
