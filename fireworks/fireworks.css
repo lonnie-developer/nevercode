@@ -1,0 +1,17 @@
+@font-face{font-family:Bangers;src:url(../assets/Bangers.ttf);font-display:swap}
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{background:#05040c;color:#fff;font:16px/1.4 system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#sky{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#top{position:fixed;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;text-align:center;pointer-events:none;text-shadow:0 1px 6px #000,0 0 2px #000;font-variant-numeric:tabular-nums}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:14px 16px max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+#bar label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#more{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#top,#bar{transition:opacity .5s}.idle #top,.idle #bar{opacity:0}.idle #bar{pointer-events:none}.idle #sky{cursor:none}
+input,button{font:inherit;height:44px;border-radius:8px;border:1px solid #6d6a86;padding:0 14px;color:#fff;background:#12101fe6}input{width:200px;font-size:16px}input::placeholder{color:#b9b5cf}
+button{cursor:pointer;font-weight:600}button:hover{background:#2a2740}#launch,#go{background:#ffb703;color:#1d1626;border-color:#ffb703}#launch:hover,#go:hover{background:#ffd05a}
+:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
+#start,#nope{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:#05040c99}#start h1{font:400 clamp(44px,10vw,104px)/1 Bangers,Impact,sans-serif;letter-spacing:.02em;margin-bottom:14px;text-wrap:balance}#start p{max-width:34em;margin:0 auto 22px;font-size:18px;text-wrap:balance}
+#go{font-size:20px;height:56px;padding:0 34px;margin-bottom:26px}#start .small{font-size:14px;margin:0 auto}a{color:#ffd05a}
+#start:not([hidden])~#bar,#nope,[hidden]{display:none!important}.nogl #nope{display:grid!important}.nogl #start,.nogl #bar{display:none}
+@media(max-width:700px){#more button{height:40px;padding:0 11px;font-size:14px}input{flex:1;min-width:150px}}
+@media(prefers-reduced-motion:reduce){#top,#bar{transition:none}}
+.cap #start,.cap #bar,.cap #top{display:none}
+.final #top{opacity:1;font:700 clamp(40px,6vw,96px)/1.1 system-ui,sans-serif}
