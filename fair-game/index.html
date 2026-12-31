@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>A Perfectly Fair Game | Never Code</title><meta name="description" content="Every sign in this game is true. It will still get you. You can win it in under three seconds.">
+<meta property="og:title" content="A Perfectly Fair Game"><meta property="og:description" content="Every sign in this game is true. It will still get you."><meta property="og:image" content="https://lonnie-developer.github.io/nevercode/assets/shot-fair-game.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#6fcbe4"><link rel="stylesheet" href="game.css"></head><body>
+<canvas id="game" tabindex="0" aria-label="A side-scrolling game. Arrow keys or A and D to run, space to jump."></canvas>
+<div id="pad" hidden><button id="bl" aria-label="Run left">&#9664;</button><button id="br" aria-label="Run right">&#9654;</button><button id="bj" aria-label="Jump">Jump</button></div>
+<button id="mute" aria-pressed="false">Sound on</button>
+<div id="start"><div><h1>A Perfectly Fair Game</h1><p>Every sign in it is true. You can win it in under three seconds.</p><button id="go">Start</button>
+<p class="how" id="keys">Arrow keys to run, space to jump.</p><p class="small">There is one jump scare. Turn your sound up, or don't.<br>Made for the <a href="../">Never Code</a> video, <a href="code/">with all the code</a>.</p></div></div>
+<div id="won" hidden><button id="again">Play again</button><a href="code/">See how it works</a><p id="more">You went left. Now go right, and see what you missed.</p></div>
+<script src="rig.js"></script><script src="game.js"></script><script src="ui.js"></script></body></html>
