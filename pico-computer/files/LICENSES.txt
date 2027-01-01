@@ -1,0 +1,5 @@
+pocket.uf2 contains MicroPython 1.28 and the libraries it's built from, mostly under the MIT and BSD licenses.
+See https://github.com/micropython/micropython/blob/v1.28.0/LICENSE and its lib folder. The Wi-Fi driver
+(cyw43-driver, by George Robotics) is licensed for use on Raspberry Pi chips such as this one.
+The page runs rp2350js (MIT, c1570 and Uri Shaked) and three.js (MIT, three.js authors).
+Our own software, case and page: use them however you like, with no promises.
