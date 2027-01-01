@@ -21,9 +21,9 @@ BY=70.65;BPCB=-8.6;DX=-26.98;DO=7.62;BX=[-9.2,3.5,16.2,28.9]
 # ---- Pi Zero 2 W with the Waveshare ETH/USB HUB HAT (B) underneath
 PIX,PIY=-44.9,143.3;PIZ=-15.1;GAP=5.;HATB=PIZ-1.4-GAP-1.6;USBZ=HATB-3.6;RJH=12.6   # GAP and RJH: measure these
 CBACK=HATB-RJH-.3-2.2                                                                 # back of the cover
-# ---- power board: Seeed Lipo Rider Plus, parts facing the back
-RX,RY,RZ=XI-.4-20.5,71.75,-13.2
-BAT=(79.,55.8,10.9);RIB=.8;BW=(77.5,55.5,10.05)                                               # battery bay, biggest battery
+# ---- power board: Adafruit PowerBoost 1000C without its big USB socket, parts facing the back (maker's drawing)
+PBW,PBH=36.2,22.86;RX,RY,RZ=XI-.7-PBW/2,71.75,-13.2
+BAT=(79.,55.8,10.9);RIB=.8;BW=(60.5,50.5,7.6)                                                 # battery bay, and the battery: Adafruit 328. A 5000 mAh one up to 77.5 x 55.5 x 10 fits without the spacer
 FRAME=(STAND-2.4,STAND)
 def box(x0,x1,y0,y1,z0,z1):return cq.Workplane('XY').box(x1-x0,y1-y0,z1-z0,centered=False).translate((x0,y0,z0))
 def cbox(x,y,z0,z1,w,h,r=0):
@@ -99,17 +99,21 @@ def back():
     for x,y in BODYS:b=b.union(rod(x,y,BACK+1,FRAME[0]-2.6-.1,7.4)).cut(rod(x,y,BACK-1,0,3.3)).cut(rod(x,y,BACK-1,BACK+5,6.2))
     x,y=COVS[1];b=b.cut(rod(x,y,BACK+2.1,0,8).intersect(box(0,60,SEAM-.1,160,-60,0)))
     x,y=COVS[0];b=b.union(box(-XI,x+3.7,SEAM-2.2,113.,BACK+2.2,BACK+6.6)).cut(rod(x,y,BACK,BACK+7,4.0))
-    for dx,dy in RIDERH[2:]:b=b.union(rod(RX+dx,RY+dy,BACK+1,RZ-1.65,4.6)).cut(rod(RX+dx,RY+dy,BACK+2.4,0,1.7))   # two M2 screws
-    for sy in(-1,1):b=b.union(box(41.,XI+.5,*sorted((RY+sy*10.15,RY+sy*12.4)),BACK+1,RZ-1.65))                 # and two shelves beside the sockets
-    b=b.cut(sidehole('R',RY+5.1,RZ-1.6-1.65,9.6,3.8,r=1.8)).cut(sidehole('R',RY+5.1,RZ-1.6-1.65,12.5,7,deep=2.4,r=2.5))    # USB-C
+    for dx,dy in PBH2:b=b.union(rod(RX+dx,RY+dy,BACK+1,RZ-1.65,4.4)).cut(rod(RX+dx,RY+dy,BACK+2.4,0,1.7))       # two M2 screws
+    b=b.union(box(RX-PBW/2-1.4,RX-PBW/2+1,RY-3.5,RY+3.5,BACK+1,RZ-1.65))                                      # and a rest under the far end
+    b=b.cut(sidehole('R',RY,RZ-1.6-1.35,8.6,3.6,r=.8)).cut(sidehole('R',RY,RZ-1.6-1.35,12,8,deep=2.8,r=1.5))    # micro USB, for charging
     b=b.cut(sidehole('L',GPY,GPZ,26.2,5.9,r=.3))                                                   # GPIO socket
     b=b.cut(sidehole('L',SWY,SWZ,13.6,9.0,r=.3))                                                       # power switch
     for i in range(-3,4):
         for j in range(-2,3):b=b.cut(rod(SPX-.9+i*3.6+(j%2)*1.8,SPY+j*3.1,BACK-1,BACK+3,2))                # speaker holes
-    for i in range(4):b=b.cut(box(RX-3.5+i*2.1-.6,RX-3.5+i*2.1+.6,RY-9.6,RY-7.4,BACK-1,BACK+1.7))       # thin spots: battery lights glow through
+    for dx,dy in((11.9,-10.3),(8.3,-10.3),(12.7,9.3),(-15.7,-10.)):b=b.cut(rod(RX+dx,RY+dy,BACK-1,BACK+1.7,2.4))   # thin spots: two charging lights, low battery, power
     for x in(-30,30):b=b.union(cbox(x,1.6,SPLIT-.1,SPLIT+2.3,14,1.5))
     return b
-RIDERH=[(18.,-10.1),(18.,10.1),(-9.2,-10.1),(-9.2,10.1)]
+PBH2=[(PBW/2-2.6,-8.83),(PBW/2-2.6,8.83)]
+SPACER=16.6
+def battery_spacer():
+    """Fills the battery space beside the 50 x 60 mm battery. Leave it out for a 5000 mAh one."""
+    x=BAT[0]/2-.4;b=box(-x,-x+SPACER,WALL+.5,WALL+BAT[1]-.3,BACK+2.3,BACK+12.3);return b.cut(box(-x+1.6,-x+SPACER-1.6,WALL+2.1,WALL+BAT[1]-1.9,BACK+3.9,BACK+13))
 def rodY(x,y0,y1,z,d):return cq.Workplane('XZ').circle(d/2).extrude(-(y1-y0)).translate((x,y0,z))
 def cover():
     b=shellbox(CBACK,SPLIT).cut(box(-60,60,-5,SEAM+.15,CBACK-1,1));b=b.faces('<Z').edges().fillet(2.2)
@@ -159,19 +163,19 @@ def parts():
     for a in(13.8,49.9):hat=hat.union(rod(PIX+a,PIY-24.5,HATB-6,HATB,6.3))
     for x,y in holes:pi=pi.cut(rod(x,y,-40,0,2.75));hat=hat.cut(rod(x,y,-40,0,2.75))
     P['pi']=pi;P['hub']=hat
-    r=cbox(RX,RY,RZ-1.6,RZ,41,25,1.5).union(box(RX+11.5,RX+20.9,RY+.6,RY+9.6,RZ-1.6-3.3,RZ-1.6)).union(box(RX-22,RX-9.8,RY-7.2,RY+7.2,RZ-1.6-5.9,RZ-1.6)).union(box(RX+11,RX+20.6,RY-10,RY-2,RZ-1.6-5,RZ-1.6)).union(box(RX-5,RX+8,RY-6,RY+8,RZ-1.6-2.5,RZ-1.6))
-    for dx,dy in RIDERH:r=r.cut(rod(RX+dx,RY+dy,-40,0,2.9))
+    z=RZ-1.6;e=RX+PBW/2;r=cbox(RX,RY,z,RZ,PBW,PBH,1.5).union(box(e-5.5,e+.6,RY-3.9,RY+3.9,z-2.8,z)).union(box(e-14.8,e-6.5,RY+3.1,RY+PBH/2,z-5.9,z)).union(box(e-27.5,e-21.6,RY+1.6,RY+7.2,z-4,z)).union(box(e-31,e-6.5,RY-9,RY+3,z-1.6,z))
+    for dx,dy in PBH2:r=r.cut(rod(RX+dx,RY+dy,-40,0,2.9))
     P['power']=r
-    P['battery']=cbox(0,WALL+.1+BAT[1]/2,BACK+2.3,BACK+2.3+BW[2],BW[0],BW[1],3)
+    P['battery']=cbox(BAT[0]/2-.5-BW[0]/2,WALL+.6+BW[1]/2,BACK+2.3,BACK+2.3+BW[2],BW[0],BW[1],3)
     P['speaker']=cbox(SPX,SPY,BACK+2.25,BACK+7.3,30,20,9.9)
     P['amp']=cbox(30.8,124.5,-19.7,-16.2,19,18)
-    P['expander']=cbox(-13.5,94.2,BACK+2.3,BACK+7.3,43,18);P['gauge']=cbox(-20,70.2,BACK+2.3,BACK+9.5,25.7,20.3)
+    P['expander']=cbox(-13.5,94.2,BACK+2.3,BACK+7.3,43,18);P['gauge']=cbox(-20,74.2,BACK+2.3,BACK+9.5,25.7,20.3)
     P['gpio']=box(-W/2+.6,-W/2+9.1,GPY-12.95,GPY+12.95,GPZ-2.8,GPZ+2.8)
     P['switch']=box(-W/2-1.5,-W/2,SWY-7.5,SWY+7.5,SWZ-5.2,SWZ+5.2).union(box(-W/2,-W/2+13,SWY-6.6,SWY+6.6,SWZ-4.3,SWZ+4.3))
     for n,x in zip(('irled','irsensor'),IRX):P[n]=rodY(x,H-9.2,H-.6,-16.8,4.9)
     P['drive']=box(21,49,PIY-14.8-8,PIY-14.8+8,USBZ-4.2,USBZ+4.2)
     return P
-PRINT=dict(front=front,frame=frame,back=back,cover=cover,battery_lid=battery_lid,dpad=dpad,key_A=lambda:key(BX[0],'A'),key_B=lambda:key(BX[1],'B'),key_X=lambda:key(BX[2],'X'),key_Y=lambda:key(BX[3],'Y'))
+PRINT=dict(front=front,frame=frame,back=back,cover=cover,battery_lid=battery_lid,battery_spacer=battery_spacer,dpad=dpad,key_A=lambda:key(BX[0],'A'),key_B=lambda:key(BX[1],'B'),key_X=lambda:key(BX[2],'X'),key_Y=lambda:key(BX[3],'Y'))
 def check(pr,pa):
     """Every pair must not overlap. Returns the overlaps in cubic millimetres."""
     import itertools;bad=[];n=0;ok={('hub','drive'),('pi','hub')}
