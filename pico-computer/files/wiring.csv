@@ -1,0 +1,15 @@
+from,pin or wire,to,pin,notes
+Pico 2 W,all 40 pins,Screen,its socket,push it in with the USB end on the same side as the card slot; every wire below goes to the back of the Pico
+Battery holder,plus,Power switch,either tab,
+Power switch,other tab,1N5817 diode,plain end,the diode stops USB from pushing power into the batteries
+1N5817 diode,striped end,Pico,VSYS (pin 39),
+Battery holder,minus,Pico,GND (pin 38),
+Power switch,same tab as the diode,100k resistor then Pico,GP27 (pin 32),measures the batteries
+Pico,GP27 (pin 32),100k resistor then Pico,GND (pin 33),the other half of the measurement
+Keyboard,red (5V),Pico,VSYS (pin 39),the maker says 5 volts; how it does on tired batteries isn't tested
+Keyboard,black (GND),Pico,GND (pin 8),
+Keyboard,yellow (SDA),Pico,GP6 (pin 9),"before you connect it, check that it idles at 3.3 volts and not 5"
+Keyboard,white (SCL),Pico,GP7 (pin 10),same check
+Piezo,one wire,100 ohm resistor then Pico,GP2 (pin 4),
+Piezo,other wire,100 ohm resistor then Pico,GP3 (pin 5),
+Pin socket,10 pins,Pico,"3.3 V (pin 36), GND x3, GP0, GP1, GP4, GP14, GP26, GP28",3.3 volts at most; GP26 and GP28 can measure volts

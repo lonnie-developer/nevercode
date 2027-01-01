@@ -1,0 +1,8 @@
+part,what it does,price seen (US dollars),where we saw it,notes
+"Raspberry Pi Pico 2 W with header, SC1634",the computer and its Wi-Fi,8.00,https://www.pishop.us/product/raspberry-pi-pico-2w-with-header/,get the one with pins already on it; they plug straight into the screen
+Waveshare Pico-ResTouch-LCD-2.8,touch screen and memory card slot,14.99,https://waveshare.com/pico-restouch-lcd-2.8.htm,20.95 at PiShop.us
+"M5Stack CardKB2, U215",keyboard,9.95,https://docs.m5stack.com/en/unit/Unit_CardKB2,
+"Pololu 3-AA battery holder, 142",holds the batteries,2.24,https://www.pololu.com/product/142,
+"Adafruit small enclosed piezo, 1740",sound,0.95,https://www.adafruit.com/products/1740,beeps and simple tunes; no amplifier needed
+"Small things: KCD11 rocker switch, 1N5817 diode, two 100k and two 100 ohm resistors, 2 x 5 pin socket, wire, screws",,about 4,,our estimate
+"microSD card, three AA batteries, plastic",storage and power,not included,,the screen's maker tested 8 and 16 GB cards; format it as FAT32
