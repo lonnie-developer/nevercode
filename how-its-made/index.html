@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How AI makes our videos | Never Code</title><meta name="description" content="Play with the settings that draw Sparky and Ohm, try an AI video edit yourself, and read all the code behind the video."><link rel="stylesheet" href="../assets/style.css">
+<style>.toy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.toy canvas{width:100%;height:auto;display:block;border:5px solid var(--ink);border-radius:22px}.left{position:sticky;top:12px;z-index:1}.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.row button{padding:8px 14px}[aria-pressed=true]{background:var(--r)}#moods button{background:#fff;color:var(--ink);border:2px solid var(--ink)}#dials label{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;min-height:38px;font-size:15px}#dials input{width:100%;accent-color:var(--r)}#dials select{font:inherit;min-height:34px}#dials output{font-family:Mono,monospace;text-align:right}#paint input{width:60px;height:38px;vertical-align:middle;margin-left:8px}[hidden]{display:none}@media(max-width:900px){.toy{grid-template-columns:minmax(0,1fr);gap:16px}.left canvas{width:min(100%,46vh);margin:auto}}</style></head><body>
+<header class="small-head"><a href="../">Never Code</a></header>
+<section class="top"><h1>How AI makes our videos</h1><p>Sparky isn't a drawing. Sparky is 37 settings, and here they are. Move them.</p></section>
+<section><div class="toy"><div class="left"><canvas id="stage" width="720" height="720" role="img" aria-label="The host you are changing"></canvas></div>
+<div><div class="row"><button data-who="s">Sparky</button><button data-who="o">Ohm</button><button id="mix">Surprise me</button><button id="save">Save picture</button></div><p class="small">Start from a mood:</p><div class="row" id="moods"></div><label id="paint">Color<input type="color" id="col"></label><div id="dials"></div></div></div></section>
+<section class="plain"><h2>Try it on your own clip</h2>
+<p>You need Claude Code, which can run programs on a computer, and ffmpeg, which is free.</p>
+<p><strong>1.</strong> Put one clip in a folder, and work on a copy.</p>
+<p><strong>2.</strong> Ask: "Write down everything that's said in this clip, with the exact second it starts and stops."</p>
+<p><strong>3.</strong> Ask: "Find the quiet parts. Keep the best try of each line and cut the rest. Show me the list of cuts before you make them."</p>
+<p><strong>4.</strong> Watch the result. Say what's wrong in normal words, then ask: "Write that down as a rule for next time."</p>
+<p>These are the two ffmpeg commands from the video. The first lists the quiet parts. The second keeps seconds 8.8 to 11.9 and drops the rest.</p>
+<pre class="wrap">ffmpeg -i clip.mp4 -af silencedetect=noise=-34dB:d=0.6 -f null -
+ffmpeg -i clip.mp4 -ss 8.8 -to 11.9 good.mp4</pre>
+<h2>All the code for the video</h2><p>It runs with Python, Node and ffmpeg, and the free Kokoro voices. We took our own folder names out, so you'll need to point it at yours.</p><details><summary>script.py: the script, every line of both videos</summary><pre># who, id, spoken, mood, the other host&#x27;s mood, gap before (seconds), picture (None = keep the last one)
+S,O=&#x27;s&#x27;,&#x27;o&#x27;
+def V(k,**a):return dict(k=k,**a)
+L=[
+# the trick
+(S,&#x27;a1&#x27;,&quot;Nobody filmed this video. And nobody edited it.&quot;,&#x27;happy&#x27;,&#x27;smug&#x27;,.25,V(&#x27;strip&#x27;,n=0)),
+(O,&#x27;a2&#x27;,&quot;Allow me to prove it. Take away the words.&quot;,&#x27;smug&#x27;,&#x27;neutral&#x27;,.35,None),
+(O,&#x27;a3&#x27;,&quot;Take away the room.&quot;,&#x27;smug&#x27;,&#x27;scared&#x27;,.75,None),
+(S,&#x27;a4&#x27;,&quot;Hey! I was standing in that!&quot;,&#x27;angry&#x27;,&#x27;happy&#x27;,.7,None),
+(O,&#x27;a5&#x27;,&quot;Take away Sparky.&quot;,&#x27;smug&#x27;,&#x27;scared&#x27;,.3,None),
+(S,&#x27;a6&#x27;,&quot;Ohm, don&#x27;t you dare. Oh. Oh, that&#x27;s rude.&quot;,&#x27;scared&#x27;,&#x27;happy&#x27;,.2,None),
+(O,&#x27;a7&#x27;,&quot;Every second of this video is code. An AI called Claude wrote it.&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,.45,None),
+(S,&#x27;b1&#x27;,&quot;I&#x27;m back! I&#x27;m Sparky, that&#x27;s Ohm, and everything here is made by AI, including us. Today we show you how. All of it.&quot;,&#x27;excited&#x27;,&#x27;neutral&#x27;,.55,V(&#x27;set&#x27;,back=1)),
+(O,&#x27;b2&#x27;,&quot;The script, the voices, the edit, the upload. And the mistakes.&quot;,&#x27;neutral&#x27;,&#x27;worried&#x27;,.3,V(&#x27;menu&#x27;)),
+# thirteen years
+(S,&#x27;c1&#x27;,&quot;The human who runs this channel used to work at Apple. So they got Final Cut Pro for free.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.7,V(&#x27;fcp&#x27;)),
+(S,&#x27;c1b&#x27;,&quot;And their first Mac, for a couple hundred bucks!&quot;,&#x27;excited&#x27;,&#x27;neutral&#x27;,.3,None),
+(O,&#x27;c1c&#x27;,&quot;Then they edited with it every single day, for thirteen years.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.35,None),
+(O,&#x27;c2&#x27;,&quot;It has been uninstalled.&quot;,&#x27;smug&#x27;,&#x27;scared&#x27;,.6,None),
+(S,&#x27;c3&#x27;,&quot;Thirteen years! Why?&quot;,&#x27;scared&#x27;,&#x27;neutral&#x27;,.5,None),
+(O,&#x27;c4&#x27;,&quot;We asked. Once Claude could cut a video as well as they could, it didn&#x27;t make sense to do it by hand any more.&quot;,&#x27;neutral&#x27;,&#x27;amazed_&#x27;,.35,V(&#x27;quote&#x27;)),
+(O,&#x27;c5&#x27;,&quot;Here&#x27;s what that looks like. On New Year&#x27;s Eve, at five o&#x27;clock, the human said yes to an idea.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.6,V(&#x27;clock&#x27;)),
+(O,&#x27;c6&#x27;,&quot;At five forty-four, it was on YouTube. With a game you can play.&quot;,&#x27;smug&#x27;,&#x27;excited&#x27;,.45,None),
+(S,&#x27;c7&#x27;,&quot;Forty-four minutes! Okay, show them how.&quot;,&#x27;excited&#x27;,&#x27;smug&#x27;,.7,None),
+# the message
+(O,&#x27;d1&#x27;,&quot;It starts with a message. This is the real one, for this video.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.7,V(&#x27;msg&#x27;)),
+(S,&#x27;d2&#x27;,&quot;The whole ball of wax!&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,2.2,None),
+(O,&#x27;d3&#x27;,&quot;One copy of Claude reads it, and runs the whole project. It gives the video to a second copy. A third one does the uploads.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.45,V(&#x27;team&#x27;)),
+(S,&#x27;d4&#x27;,&quot;Aw. Are they friends?&quot;,&#x27;love&#x27;,&#x27;neutral&#x27;,.35,None),
+(O,&#x27;d5&#x27;,&quot;They can&#x27;t remember each other. So they leave notes.&quot;,&#x27;neutral&#x27;,&#x27;sad&#x27;,.35,V(&#x27;notes&#x27;)),
+(S,&#x27;d6&#x27;,&quot;This one says nobody will be looking for me.&quot;,&#x27;sad&#x27;,&#x27;neutral&#x27;,1.1,None),
+(O,&#x27;d7&#x27;,&quot;It&#x27;s about the thumbnails. It is also true.&quot;,&#x27;smug&#x27;,&#x27;sad&#x27;,.35,None),
+# 1 script
+(O,&#x27;e1&#x27;,&quot;Step one is the script. It&#x27;s just a list. Who talks, what they say, how they feel, and how long to wait.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.8,V(&#x27;script&#x27;,step=&#x27;1  The script&#x27;)),
+(S,&#x27;e2&#x27;,&quot;Wait. That&#x27;s what I&#x27;m saying right now!&quot;,&#x27;scared&#x27;,&#x27;smug&#x27;,.35,None),
+(O,&#x27;e3&#x27;,&quot;Change one word in the list, and the video changes. Happy.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.35,None),
+(O,&#x27;e4&#x27;,&quot;Sad.&quot;,&#x27;neutral&#x27;,&#x27;sad&#x27;,.55,None),
+(O,&#x27;e5&#x27;,&quot;On fire.&quot;,&#x27;smug&#x27;,&#x27;angry&#x27;,.75,None),
+(S,&#x27;e6&#x27;,&quot;Put me back on happy!&quot;,&#x27;angry&#x27;,&#x27;happy&#x27;,.6,None),
+# 2 voices
+(O,&#x27;f1&#x27;,&quot;Step two is the voices. They come from a free program called Kokoro.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.8,V(&#x27;mix&#x27;,step=&#x27;2  The voices&#x27;)),
+(S,&#x27;f2&#x27;,&quot;Mine is two voices, mixed together. Here&#x27;s the first one.&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,.3,None),
+(&#x27;m&#x27;,&#x27;f3&#x27;,&quot;Hi, I&#x27;m Sparky.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.35,None),
+(S,&#x27;f4&#x27;,&quot;Here&#x27;s the second one.&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,.4,None),
+(&#x27;a&#x27;,&#x27;f5&#x27;,&quot;Hi, I&#x27;m Sparky.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.35,None),
+(S,&#x27;f6&#x27;,&quot;Mix them, and it&#x27;s me!&quot;,&#x27;excited&#x27;,&#x27;neutral&#x27;,.4,None),
+(O,&#x27;f7&#x27;,&quot;You are a smoothie.&quot;,&#x27;smug&#x27;,&#x27;happy&#x27;,.35,None),
+(O,&#x27;f8&#x27;,&quot;Now, how do our mouths move? The computer checks how loud the voice is, sixty times a second. Loud means open.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.5,V(&#x27;mouth&#x27;)),
+(S,&#x27;f9&#x27;,&quot;Wow. Wow! Wow, wow, wow! It works!&quot;,&#x27;excited&#x27;,&#x27;neutral&#x27;,.35,None),
+# 3 pictures
+(S,&#x27;g1&#x27;,&quot;Step three is the pictures! I&#x27;m not a drawing. I&#x27;m thirty-seven settings.&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,.8,V(&#x27;dials&#x27;,step=&#x27;3  The pictures&#x27;)),
+(O,&#x27;g2&#x27;,&quot;This one is his smile.&quot;,&#x27;smug&#x27;,&#x27;neutral&#x27;,.4,None),
+(S,&#x27;g3&#x27;,&quot;I&#x27;m still happy in here.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.9,None),
+(O,&#x27;g4&#x27;,&quot;Here are his eyes.&quot;,&#x27;smug&#x27;,&#x27;neutral&#x27;,.35,None),
+(S,&#x27;g5&#x27;,&quot;I can see everything.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.9,None),
+(O,&#x27;g6&#x27;,&quot;And this is how many hearts come out.&quot;,&#x27;smug&#x27;,&#x27;neutral&#x27;,.35,None),
+(S,&#x27;g7&#x27;,&quot;Okay, that one&#x27;s nice.&quot;,&#x27;neutral&#x27;,&#x27;smug&#x27;,.9,None),
+(O,&#x27;g8&#x27;,&quot;A program draws one picture, and then the next one. Thirty for every second of video.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.5,V(&#x27;frames&#x27;)),
+(S,&#x27;g9&#x27;,&quot;Isn&#x27;t that slow?&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.3,None),
+(O,&#x27;g10&#x27;,&quot;So it cuts the video in four, and draws all four parts at once.&quot;,&#x27;smug&#x27;,&#x27;amazed_&#x27;,.3,V(&#x27;quad&#x27;)),
+(S,&#x27;g11&#x27;,&quot;Hey, that&#x27;s me later! Why do I have a hat?&quot;,&#x27;scared&#x27;,&#x27;neutral&#x27;,.5,None),
+# 4 overlays
+(S,&#x27;h1&#x27;,&quot;Step four is the overlays. That&#x27;s anything that pops up while I talk.&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,.8,V(&#x27;pop&#x27;,step=&#x27;4  The overlays&#x27;)),
+(S,&#x27;h2&#x27;,&quot;Pizza.&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,.45,None),
+(S,&#x27;h3&#x27;,&quot;Duck.&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,.4,None),
+(S,&#x27;h4&#x27;,&quot;Bigger duck.&quot;,&#x27;excited&#x27;,&#x27;worried&#x27;,.4,None),
+(O,&#x27;h5&#x27;,&quot;Please stop.&quot;,&#x27;worried&#x27;,&#x27;excited&#x27;,.3,None),
+(S,&#x27;h6&#x27;,&quot;Duck with a hat!&quot;,&#x27;excited&#x27;,&#x27;disagree&#x27;,.3,None),
+(O,&#x27;h7&#x27;,&quot;By hand, you&#x27;d drag every one of those to the right spot. But the computer made the voice. So it already knows when each line starts.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.55,V(&#x27;line&#x27;)),
+(S,&#x27;h8&#x27;,&quot;And if I add a really, really, really, really long line?&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,.35,None),
+(O,&#x27;h9&#x27;,&quot;Then everything after it slides over by itself.&quot;,&#x27;smug&#x27;,&#x27;neutral&#x27;,.3,None),
+(O,&#x27;h10&#x27;,&quot;There is one rule. An overlay has to show you something the voice can&#x27;t.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.4,V(&#x27;rule&#x27;)),
+(S,&#x27;h11&#x27;,&quot;So, not the duck.&quot;,&#x27;sad&#x27;,&#x27;neutral&#x27;,.35,None),
+(O,&#x27;h12&#x27;,&quot;Not the duck.&quot;,&#x27;neutral&#x27;,&#x27;sad&#x27;,.3,None),
+# 5 music
+(S,&#x27;i1&#x27;,&quot;Step five! The music isn&#x27;t a recording. It&#x27;s math.&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,.9,V(&#x27;music&#x27;,step=&#x27;5  The music&#x27;)),
+(O,&#x27;i2&#x27;,&quot;Just the bass, please.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.35,None),
+(O,&#x27;i3&#x27;,&quot;Now the piano.&quot;,&#x27;happy&#x27;,&#x27;happy&#x27;,2.6,None),
+(O,&#x27;i4&#x27;,&quot;And the drums.&quot;,&#x27;happy&#x27;,&#x27;happy&#x27;,2.6,None),
+(S,&#x27;i5&#x27;,&quot;Add me! La la la!&quot;,&#x27;excited&#x27;,&#x27;disagree&#x27;,2.6,None),
+(O,&#x27;i6&#x27;,&quot;And we&#x27;re done.&quot;,&#x27;disagree&#x27;,&#x27;sad&#x27;,.25,None),
+# real footage
+(S,&#x27;j1&#x27;,&quot;But we&#x27;re cartoons. What about real video, from a real camera?&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.9,V(&#x27;set&#x27;,card=&#x27;Editing a real video&#x27;)),
+(O,&#x27;j2&#x27;,&quot;Same idea. The human films it. Claude writes down everything that&#x27;s said, and the exact second. We made up a clip, so you can see.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.35,V(&#x27;raw&#x27;,step=&#x27;Editing a real video&#x27;)),
+(S,&#x27;r1&#x27;,&quot;Hi everybody, so today, um.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.9,None),
+(S,&#x27;r2&#x27;,&quot;Hang on. Is it on?&quot;,&#x27;scared&#x27;,&#x27;neutral&#x27;,1.7,None),
+(S,&#x27;r3&#x27;,&quot;Ow.&quot;,&#x27;angry&#x27;,&#x27;neutral&#x27;,1.5,None),
+(S,&#x27;r4&#x27;,&quot;Hi everybody! Today we&#x27;re building a robot!&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,1.6,None),
+(O,&#x27;j3&#x27;,&quot;There&#x27;s one good bit, and a lot of nothing. ffmpeg, a free program, finds the quiet parts.&quot;,&#x27;neutral&#x27;,&#x27;worried&#x27;,.9,V(&#x27;wave&#x27;)),
+(O,&#x27;j4&#x27;,&quot;Then Claude reads the words, keeps the good try, and cuts out the rest.&quot;,&#x27;neutral&#x27;,&#x27;worried&#x27;,.35,None),
+(&#x27;sx&#x27;,&#x27;r5&#x27;,&quot;Hi everybody! Today we&#x27;re building a robot!&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,1.3,V(&#x27;cutclip&#x27;)),
+(S,&#x27;j5&#x27;,&quot;I look so professional!&quot;,&#x27;love&#x27;,&#x27;neutral&#x27;,.5,None),
+(O,&#x27;j6&#x27;,&quot;That cut is one line of typing. The graphics go on the same way. And they stay off people&#x27;s faces.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.35,V(&#x27;cmd&#x27;)),
+# 6 checking
+(O,&#x27;k1&#x27;,&quot;Step six is checking. And here&#x27;s the strange part. The AI that makes these videos can&#x27;t hear them.&quot;,&#x27;worried&#x27;,&#x27;neutral&#x27;,.9,V(&#x27;deaf&#x27;,step=&#x27;6  The checking&#x27;)),
+(S,&#x27;k2&#x27;,&quot;What?&quot;,&#x27;scared&#x27;,&#x27;neutral&#x27;,.35,None),
+(O,&#x27;k3&#x27;,&quot;It can only measure. Is it too quiet? Is there a gap? Did the picture go black? And it looks at hundreds of little pictures, to see if anything is broken.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.3,V(&#x27;checks&#x27;)),
+(O,&#x27;k4&#x27;,&quot;In our last video, the voice got the word fiend wrong. So for that line, we had to spell it like this.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.5,V(&#x27;feend&#x27;)),
+(S,&#x27;k5&#x27;,&quot;So if I sound weird right now, nobody here knows?&quot;,&#x27;scared&#x27;,&#x27;neutral&#x27;,.5,V(&#x27;set&#x27;)),
+(O,&#x27;k6&#x27;,&quot;Correct. Tell us in the comments.&quot;,&#x27;smug&#x27;,&#x27;scared&#x27;,.3,None),
+(S,&#x27;l1&#x27;,&quot;Here&#x27;s what else went wrong!&quot;,&#x27;excited&#x27;,&#x27;worried&#x27;,.6,V(&#x27;wrong&#x27;,n=0,card=&#x27;Real mistakes&#x27;)),
+(O,&#x27;l2&#x27;,&quot;We built a watch, and it fell to bits.&quot;,&#x27;worried&#x27;,&#x27;happy&#x27;,.3,V(&#x27;wrong&#x27;,n=1)),
+(O,&#x27;l3&#x27;,&quot;We made a code for phones to scan. Phones refused to open it.&quot;,&#x27;worried&#x27;,&#x27;happy&#x27;,.45,V(&#x27;wrong&#x27;,n=2)),
+(O,&#x27;l4&#x27;,&quot;And we checked a finished video against its copy, and they didn&#x27;t match. Something had added a tiny label, to say it came from Claude.&quot;,&#x27;worried&#x27;,&#x27;happy&#x27;,.45,V(&#x27;wrong&#x27;,n=3)),
+(S,&#x27;l5&#x27;,&quot;It was signed!&quot;,&#x27;love&#x27;,&#x27;neutral&#x27;,.35,None),
+# 7 title
+(S,&#x27;m1&#x27;,&quot;Step seven is the title. Claude looks up what people really search for. Then it makes three titles and three pictures, all very different.&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,.8,V(&#x27;thumbs&#x27;,step=&#x27;7  The title&#x27;)),
+(O,&#x27;m2&#x27;,&quot;YouTube shows them to different people, and keeps the one that gets watched the most. You clicked on one of these.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.35,None),
+# 8 upload
+(O,&#x27;n1&#x27;,&quot;Last step. The upload. The video gets chopped into pieces, sent to the human&#x27;s computer, and glued back together.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.8,V(&#x27;up&#x27;,step=&#x27;8  The upload&#x27;)),
+(S,&#x27;n2&#x27;,&quot;Chopped?&quot;,&#x27;scared&#x27;,&#x27;smug&#x27;,.25,None),
+(O,&#x27;n3&#x27;,&quot;Then we check that not one single bit has changed.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.3,None),
+(O,&#x27;n4&#x27;,&quot;A tiny computer called a Raspberry Pi opens YouTube, and fills in the form. One box at a time, like a person would.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.4,V(&#x27;form&#x27;)),
+(S,&#x27;n5&#x27;,&quot;Does it know the password?&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.35,None),
+(O,&#x27;n6&#x27;,&quot;No. The human signs in. The video goes up as private. When YouTube&#x27;s copyright check is clear, it goes public.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.3,None),
+# the human
+(S,&#x27;o1&#x27;,&quot;So what does the human do all day?&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.9,V(&#x27;set&#x27;,card=&#x27;What the human does&#x27;)),
+(O,&#x27;o2&#x27;,&quot;They have the ideas. They chose what we look like. They chose your voice, out of four. And they say yes, or no.&quot;,&#x27;happy&#x27;,&#x27;love&#x27;,.35,V(&#x27;human&#x27;)),
+(S,&#x27;o3&#x27;,&quot;Was Final Cut Pro bad?&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.5,V(&#x27;set&#x27;)),
+(O,&#x27;o4&#x27;,&quot;Not at all. If you love cutting video by hand, keep it. But if what you love is the idea, try this.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.35,None),
+(O,&#x27;o5&#x27;,&quot;Put one clip in a folder. Ask Claude to write down what happens, and when. Then ask for the cut. Say what&#x27;s wrong, in normal words, and ask it to write that down as a rule.&quot;,&#x27;neutral&#x27;,&#x27;neutral&#x27;,.5,V(&#x27;try&#x27;,step=&#x27;Try it yourself&#x27;)),
+# end
+(S,&#x27;p1&#x27;,&quot;All the code for this video is on the site linked below. You can even play with my settings.&quot;,&#x27;happy&#x27;,&#x27;smug&#x27;,.8,V(&#x27;end&#x27;)),
+(O,&#x27;p2&#x27;,&quot;It is very relaxing.&quot;,&#x27;smug&#x27;,&#x27;worried&#x27;,.3,None),
+(S,&#x27;p3&#x27;,&quot;What should we make next? Put it in the comments. It might be the next message.&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,.45,None),
+(S,&#x27;p4&#x27;,&quot;Oh, and Ohm? Take away the words.&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,.8,None),
+(O,&#x27;p5&#x27;,&quot;Sparky.&quot;,&#x27;worried&#x27;,&#x27;excited&#x27;,.4,None),
+(S,&#x27;p6&#x27;,&quot;Take away the room! Take away Ohm!&quot;,&#x27;excited&#x27;,&#x27;scared&#x27;,.3,None),
+(O,&#x27;p7&#x27;,&quot;Oh. It&#x27;s rather nice in here.&quot;,&#x27;happy&#x27;,&#x27;smug&#x27;,.9,None),
+]
+SHORT=[
+(S,&#x27;a1&#x27;,&quot;Nobody filmed this video. And nobody edited it.&quot;,&#x27;happy&#x27;,&#x27;smug&#x27;,.15,V(&#x27;strip&#x27;,n=0)),
+(O,&#x27;a2&#x27;,&quot;Allow me to prove it. Take away the words.&quot;,&#x27;smug&#x27;,&#x27;neutral&#x27;,.25,None),
+(O,&#x27;a3&#x27;,&quot;Take away the room.&quot;,&#x27;smug&#x27;,&#x27;scared&#x27;,.6,None),
+(S,&#x27;a4&#x27;,&quot;Hey! I was standing in that!&quot;,&#x27;angry&#x27;,&#x27;happy&#x27;,.5,None),
+(O,&#x27;a5&#x27;,&quot;Take away Sparky.&quot;,&#x27;smug&#x27;,&#x27;scared&#x27;,.25,None),
+(S,&#x27;a6&#x27;,&quot;Ohm, don&#x27;t you dare. Oh. Oh, that&#x27;s rude.&quot;,&#x27;scared&#x27;,&#x27;happy&#x27;,.2,None),
+(O,&#x27;a7&#x27;,&quot;Every second of this video is code. An AI called Claude wrote it.&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,.35,None),
+(S,&#x27;z1&#x27;,&quot;And this is how I work! I&#x27;m thirty-seven settings.&quot;,&#x27;excited&#x27;,&#x27;smug&#x27;,.45,V(&#x27;dials&#x27;)),
+(O,&#x27;g2&#x27;,&quot;This one is his smile.&quot;,&#x27;smug&#x27;,&#x27;neutral&#x27;,.3,None),
+(S,&#x27;g3&#x27;,&quot;I&#x27;m still happy in here.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.7,None),
+(O,&#x27;g4&#x27;,&quot;Here are his eyes.&quot;,&#x27;smug&#x27;,&#x27;neutral&#x27;,.3,None),
+(S,&#x27;g5&#x27;,&quot;I can see everything.&quot;,&#x27;neutral&#x27;,&#x27;happy&#x27;,.7,None),
+(O,&#x27;g6&#x27;,&quot;And this is how many hearts come out.&quot;,&#x27;smug&#x27;,&#x27;neutral&#x27;,.3,None),
+(S,&#x27;g7&#x27;,&quot;Okay, that one&#x27;s nice.&quot;,&#x27;neutral&#x27;,&#x27;smug&#x27;,.7,None),
+(S,&#x27;z2&#x27;,&quot;The human who runs this channel used Final Cut Pro every day for thirteen years. Now they just send a message.&quot;,&#x27;happy&#x27;,&#x27;neutral&#x27;,.45,V(&#x27;msg&#x27;)),
+(O,&#x27;z3&#x27;,&quot;The full video shows every step. Even the mistakes.&quot;,&#x27;smug&#x27;,&#x27;worried&#x27;,.4,V(&#x27;set&#x27;)),
+(S,&#x27;z4&#x27;,&quot;Ohm, can I have my smile back?&quot;,&#x27;neutral&#x27;,&#x27;smug&#x27;,.4,V(&#x27;dials&#x27;,end=1)),
+]
+ALT={&#x27;e2&#x27;:&quot;Wait. That&#x27;s what I&#x27;m saying, right now!&quot;,&#x27;i5&#x27;:&quot;Add me! Lah, lah, lah!&quot;,&#x27;j3&#x27;:&quot;There&#x27;s one good bit, and a lot of nothing. F F M peg, a free program, finds the quiet parts.&quot;,&#x27;k4&#x27;:&quot;In our last video, the voice got the word feend wrong. So for that line, we had to spell it like this.&quot;,&#x27;r1&#x27;:&quot;Hi everybody, so today, umm.&quot;}
+</pre></details><details><summary>voice.py: turns the script into voices</summary><pre>import sys,os,json,numpy as np,soundfile as sf
+os.chdir(&#x27;./&#x27;);sys.path[:0]=[&#x27;./&#x27;,&#x27;./&#x27;];sys.argv=[&#x27;x&#x27;]
+import audio as A,script as M
+A.V[&#x27;m&#x27;]=({&#x27;am_michael&#x27;:1},1.0,1.10,&#x27;en-us&#x27;);A.V[&#x27;a&#x27;]=({&#x27;am_adam&#x27;:1},1.0,1.10,&#x27;en-us&#x27;)
+SP={&#x27;h8&#x27;:.95,&#x27;f9&#x27;:.95,&#x27;r1&#x27;:.95,&#x27;g3&#x27;:.95,&#x27;g5&#x27;:.95}
+part,parts=map(int,os.environ.get(&#x27;PART&#x27;,&#x27;0/1&#x27;).split(&#x27;/&#x27;));O=&#x27;./v/&#x27;;D={l[1]:l for l in M.L+M.SHORT}
+for i,(k,l) in enumerate(D.items()):
+    if i%parts!=part or k==&#x27;r5&#x27;:continue
+    f=O+k+&#x27;.json&#x27;;say=M.ALT.get(k,l[2])
+    if os.path.exists(f) and json.load(open(f))[&#x27;say&#x27;]==say:continue
+    v={&#x27;s&#x27;:&#x27;sparky&#x27;,&#x27;o&#x27;:&#x27;ohm&#x27;}.get(l[0],l[0]);x=A.say(v,say,SP.get(k,1));sf.write(O+k+&#x27;.wav&#x27;,x,24000);json.dump(dict(say=say,dur=len(x)/24000,env=A.env(x)),open(f,&#x27;w&#x27;))
+</pre></details><details><summary>audio.py: the voice recipes and the mouth movement</summary><pre>import numpy as np,soundfile as sf,json,sys
+from kokoro_onnx import Kokoro
+k=Kokoro(&#x27;../kokoro/kokoro-v1.0.onnx&#x27;,&#x27;../kokoro/voices-v1.0.bin&#x27;);SR=24000
+# voice: blend, playback pitch factor, speed, language
+# &#x27;sparky&#x27; is voice C, picked by the human. A, B and D were the other auditions.
+V={&#x27;sparky&#x27;:({&#x27;am_michael&#x27;:.6,&#x27;am_adam&#x27;:.4},1.0,1.10,&#x27;en-us&#x27;),&#x27;ohm&#x27;:({&#x27;bm_george&#x27;:.6,&#x27;bm_fable&#x27;:.4},1,1,&#x27;en-gb&#x27;),
+&#x27;A&#x27;:({&#x27;am_puck&#x27;:1},1.32,1.05,&#x27;en-us&#x27;),
+&#x27;B&#x27;:({&#x27;am_liam&#x27;:.6,&#x27;am_echo&#x27;:.4},1.46,1.10,&#x27;en-us&#x27;),
+&#x27;C&#x27;:({&#x27;am_michael&#x27;:.6,&#x27;am_adam&#x27;:.4},1.0,1.10,&#x27;en-us&#x27;),
+&#x27;D&#x27;:({&#x27;af_bella&#x27;:.6,&#x27;af_nova&#x27;:.4},1.04,1.10,&#x27;en-us&#x27;)}
+def say(v,text,sp=1):
+    b,p,s,l=V[v];st=sum(k.get_voice_style(n)*w for n,w in b.items()).astype(np.float32)
+    x,_=k.create(text,voice=st,speed=s*sp/p,lang=l)
+    if p!=1:x=np.interp(np.arange(0,len(x)-1,p),np.arange(len(x)),x)
+    i=np.where(np.abs(x)&gt;.012)[0];x=x[max(0,i[0]-300):i[-1]+1500]
+    loud=x[np.abs(x)&gt;.01];return np.clip(x*(.13/np.sqrt(np.mean(loud**2))),-.95,.95)
+def env(x): # 60 samples/s: opening + width(0 round..1 wide)
+    o=[];h=SR//60
+    for i in range(0,len(x),h):
+        w=x[max(0,i-h):i+2*h];r=np.sqrt(np.mean(w**2));f=np.abs(np.fft.rfft(w*np.hanning(len(w)),1024));fr=np.fft.rfftfreq(1024,1/SR)
+        c=(f*fr)[(fr&gt;200)&amp;(fr&lt;4000)].sum()/(f[(fr&gt;200)&amp;(fr&lt;4000)].sum()+1e-6);o.append([round(float(np.clip((r-.018)/.17,0,1)**.75),3),round(float(np.clip((c-600)/1300,0,1)),2)])
+    return o
+def f0(x):
+    out=[]
+    for i in range(0,len(x)-1200,600):
+        w=x[i:i+1200];
+        if np.sqrt(np.mean(w**2))&lt;.05:continue
+        a=np.correlate(w,w,&#x27;full&#x27;)[1199:];lo,hi=SR//450,SR//70;j=lo+a[lo:hi].argmax()
+        if a[j]&gt;.5*a[0]:out.append(SR/j)
+    return round(float(np.median(out)))
+rng=np.random.default_rng(3)
+def pop():
+    t=np.arange(int(SR*.7))/SR;return .75*np.exp(-t*26)*np.sin(2*np.pi*(150*t-90*t*t))+.4*np.exp(-t*16)*rng.normal(0,.5,len(t))
+def hum(d):
+    t=np.arange(int(SR*d))/SR;q=t/d;return .10*q**1.5*np.sin(2*np.pi*np.cumsum(120+900*q**2)/SR)+.05*q**2*np.sign(np.sin(2*np.pi*120*t))*(rng.random(len(t))&gt;.4)
+def fizz(d):
+    t=np.arange(int(SR*d))/SR;n=rng.normal(0,1,len(t));n=np.diff(n,prepend=0);return .02*n*np.minimum(1,np.minimum(t/.2,(d-t)/.5))
+def ticks(n,gap,f=1500):
+    x=np.zeros(int(SR*(n*gap+.1)));t=np.arange(int(SR*.03))/SR
+    for i in range(n):a=int(i*gap*SR);x[a:a+len(t)]+=.16*np.exp(-t*170)*np.sin(2*np.pi*(f+i*90)*t)
+    return x
+def chime(fs):
+    x=np.zeros(int(SR*1.4))
+    for i,f in enumerate(fs):
+        t=np.arange(int(SR*.9))/SR;a=int(i*.085*SR);x[a:a+len(t)]+=.09*np.exp(-t*5)*(np.sin(2*np.pi*f*t)+.3*np.sin(4*np.pi*f*t))
+    return x
+def build(name,lines,sfx,tail):
+    t=.7;L=[]
+    for id,who,v,text,gap,sp in lines:
+        x=say(v,text,sp);t+=gap;L.append(dict(id=id,who=who,start=round(t,3),end=round(t+len(x)/SR,3),text=text,env=env(x),x=x));print(name,id,v,&#x27;%.2fs&#x27;%(len(x)/SR),&#x27;f0&#x27;,f0(x));t+=len(x)/SR
+    D=t+tail;m=np.zeros(int(D*SR)+SR);at={l[&#x27;id&#x27;]:l for l in L}
+    for l in L:a=int(l[&#x27;start&#x27;]*SR);m[a:a+len(l[&#x27;x&#x27;])]+=l[&#x27;x&#x27;]
+    for w,g in sfx(at):a=int(w*SR);g=g[:len(m)-a];m[a:a+len(g)]+=g
+    m=m[:int(D*SR)];m=np.tanh(m*1.5)/1.15;m*=.9/np.abs(m).max();sf.write(name+&#x27;.wav&#x27;,m,SR)
+    for l in L:del l[&#x27;x&#x27;]
+    json.dump(dict(dur=D,lines=L),open(name+&#x27;.json&#x27;,&#x27;w&#x27;))
+T=[(&#x27;s1&#x27;,&#x27;s&#x27;,&#x27;sparky&#x27;,&quot;Hey! I&#x27;m Sparky! I&#x27;m an L E D, and I have never read a manual in my life!&quot;,0,1),
+(&#x27;o1&#x27;,&#x27;o&#x27;,&#x27;ohm&#x27;,&quot;I am Ohm. I&#x27;m a resistor. I have read all of them.&quot;,.35,1),
+(&#x27;s2&#x27;,&#x27;s&#x27;,&#x27;sparky&#x27;,&quot;Watch this, Ohm! I&#x27;m plugging myself straight into nine volts!&quot;,.45,1),
+(&#x27;o2&#x27;,&#x27;o&#x27;,&#x27;ohm&#x27;,&quot;You will burn out in under a second.&quot;,.35,1),
+(&#x27;s3&#x27;,&#x27;s&#x27;,&#x27;sparky&#x27;,&quot;That&#x27;s what makes it science!&quot;,.5,1),
+(&#x27;s4&#x27;,&#x27;s&#x27;,&#x27;sparky&#x27;,&quot;Ow. I can&#x27;t feel my glow.&quot;,3.0,.88),
+(&#x27;o3&#x27;,&#x27;o&#x27;,&#x27;ohm&#x27;,&quot;I&#x27;m not angry. I am perfectly calm.&quot;,.6,.95),
+(&#x27;s5&#x27;,&#x27;s&#x27;,&#x27;sparky&#x27;,&quot;Buddy, you&#x27;re smoking.&quot;,.6,.95),
+(&#x27;o4&#x27;,&#x27;o&#x27;,&#x27;ohm&#x27;,&quot;Hold still. Four hundred and seventy ohms.&quot;,.9,1),
+(&#x27;s6&#x27;,&#x27;s&#x27;,&#x27;sparky&#x27;,&quot;Aww! You do like me!&quot;,1.6,1),
+(&#x27;o5&#x27;,&#x27;o&#x27;,&#x27;ohm&#x27;,&quot;I do not.&quot;,.35,1),
+(&#x27;s7&#x27;,&#x27;s&#x27;,&#x27;sparky&#x27;,&quot;Your legs are dancing!&quot;,.6,1),
+(&#x27;o6&#x27;,&#x27;o&#x27;,&#x27;ohm&#x27;,&quot;That is a draft.&quot;,.6,.95)]
+def sfx(a):
+    p=a[&#x27;s3&#x27;][&#x27;end&#x27;];return[(a[&#x27;s2&#x27;][&#x27;start&#x27;]-.15,chime([880,1175,1568])),(a[&#x27;o2&#x27;][&#x27;start&#x27;]+.1,ticks(8,.16)),(p+.05,hum(1.05)),(p+1.1,pop()),(p+1.2,fizz(2)),(a[&#x27;o3&#x27;][&#x27;start&#x27;],fizz(3.2)),(a[&#x27;o4&#x27;][&#x27;start&#x27;]+1.0,ticks(8,.16)),(a[&#x27;s6&#x27;][&#x27;start&#x27;]-.75,chime([523,659,784,1047])),(a[&#x27;o5&#x27;][&#x27;start&#x27;],ticks(16,.19,700))]
+if &#x27;test&#x27; in sys.argv:build(&#x27;test&#x27;,T,sfx,1.6)
+if &#x27;voices&#x27; in sys.argv:
+    Q=&quot;Hey, I&#x27;m Sparky! I have never read a manual in my life. What does this button do?&quot;
+    build(&#x27;voices&#x27;,[(v,&#x27;s&#x27;,v,Q,0 if v==&#x27;A&#x27; else 1.0,1) for v in &#x27;ABCD&#x27;],lambda a:[(l[&#x27;start&#x27;]-.55,chime([880])) for l in a.values()],.8)
+</pre></details><details><summary>timeline.py: puts the lines in order, makes the music and the sounds</summary><pre># python timeline.py long|short -&gt; name.json (timing for the pictures) + name.wav (the finished sound before loudness)
+import sys,json,re,subprocess,numpy as np,soundfile as sf
+import script as M
+SR=48000;name=sys.argv[1];ML,TAIL=(M.L,8.0) if name==&#x27;long&#x27; else (M.SHORT,1.2);rng=np.random.default_rng(7)
+t=0;lines=[];X=[];vis=[]
+for who,i,txt,mood,re_,gap,v in ML:
+    d=json.load(open(f&#x27;v/{i}.json&#x27;));x,_=sf.read(f&#x27;v/{i}.wav&#x27;);x=np.interp(np.arange(len(x)*2)/2,np.arange(len(x)),x);t+=gap
+    if v:vis.append(dict(v,t0=0 if not vis else round(t-min(.35,gap*.6),3),id=i))
+    lines.append(dict(id=i,who=who,start=round(t,3),end=round(t+len(x)/SR,3),text=txt,mood=mood.strip(&#x27;_&#x27;),react=re_.strip(&#x27;_&#x27;),gap=gap,env=d[&#x27;env&#x27;],vis=vis[-1][&#x27;k&#x27;]));X.append(x);t+=len(x)/SR
+D=t+TAIL
+for j,v in enumerate(vis):v[&#x27;t1&#x27;]=vis[j+1][&#x27;t0&#x27;] if j+1&lt;len(vis) else D
+at={l[&#x27;id&#x27;]:l for l in lines};N=int(D*SR)+SR
+T=lambda d:np.arange(int(SR*d))/SR
+def W(i,w): # when a word inside a line is spoken, by letters
+    l=at[i];k=l[&#x27;text&#x27;].index(w);return l[&#x27;start&#x27;]+(l[&#x27;end&#x27;]-l[&#x27;start&#x27;])*k/len(l[&#x27;text&#x27;])
+def put(b,w,x,g=1):
+    a=int(max(0,w)*SR);x=x[:max(0,len(b)-a)];b[a:a+len(x)]+=x*g
+def lp(x,k):c=np.cumsum(np.concatenate([np.zeros(k),x]));return (c[k:]-c[:-k])/k
+def bp(x,lo,hi):F=np.fft.rfft(x);f=np.fft.rfftfreq(len(x),1/SR);F[(f&lt;lo)|(f&gt;hi)]=0;return np.fft.irfft(F,len(x))
+voice=np.zeros(N);fx=np.zeros(N)
+raw=[l for l in lines if re.match(r&#x27;r\d&#x27;,l[&#x27;id&#x27;])]
+for l,x in zip(lines,X):
+    if l in raw:x=bp(x,180,4200)*1.05 if l[&#x27;id&#x27;]!=&#x27;r5&#x27; else x
+    put(voice,l[&#x27;start&#x27;],x)
+def pop(f=520):q=T(.12);return .11*np.exp(-q*38)*np.sin(2*np.pi*(f*q+900*q*q))
+def swish(d=.35):q=T(d);return .22*np.sin(np.pi*q/d)**2*lp(rng.normal(0,1,len(q)),9)
+def thud():q=T(.3);return .5*np.exp(-q*22)*np.sin(2*np.pi*(120*q-90*q*q))
+def tick(f=2600):q=T(.03);return .06*np.exp(-q*230)*(np.sin(2*np.pi*f*q)+.7*np.sin(2*np.pi*f*.61*q))
+def typing(d):
+    x=np.zeros(int(SR*(d+.1)));s=0
+    while s&lt;d:put(x,s,tick(1800+rng.random()*900),.5+.5*rng.random());s+=.045+.05*rng.random()
+    return x
+def zap():q=T(.5);return .09*np.sign(np.sin(2*np.pi*(900*q-800*q*q)))*np.exp(-q*7)+.06*np.exp(-q*12)*rng.normal(0,1,len(q))
+def snip():q=T(.05);a=.16*np.exp(-q*120)*rng.normal(0,1,len(q));x=np.zeros(int(SR*.2));x[:len(a)]+=a;x[int(.07*SR):int(.07*SR)+len(a)]+=a*1.3;return x
+def chime(fs=(784,988,1319)):
+    x=np.zeros(int(SR*1.1))
+    for i,f in enumerate(fs):q=T(.8);put(x,i*.08,.06*np.exp(-q*6)*(np.sin(2*np.pi*f*q)+.3*np.sin(4*np.pi*f*q)))
+    return x
+def quack(f=310):q=T(.19);return .2*np.tanh(3*np.sin(2*np.pi*(f*q-340*q*q)+3*np.sin(2*np.pi*f*2*q)))*np.sin(np.pi*q/.19)**.6*(.7+.3*np.sign(np.sin(2*np.pi*55*q)))
+def crash():
+    x=np.zeros(int(SR*1.6));q=T(.5)
+    put(x,0,thud(),1.3)
+    for i in range(26):f=900+rng.random()*4200;put(x,rng.random()**2*1.0,.05*np.exp(-q*16)*np.sin(2*np.pi*f*q))
+    return x
+cue={}
+if &#x27;a2&#x27; in at:
+    cue[&#x27;words&#x27;]=at[&#x27;a2&#x27;][&#x27;end&#x27;]+.12;cue[&#x27;room&#x27;]=at[&#x27;a3&#x27;][&#x27;end&#x27;]+.12;cue[&#x27;code&#x27;]=W(&#x27;a6&#x27;,&#x27;Oh. Oh&#x27;)-.08
+    for k in(&#x27;words&#x27;,&#x27;room&#x27;):put(fx,cue[k],swish());put(fx,cue[k]+.1,pop(380 if k==&#x27;room&#x27; else 620))
+    put(fx,cue[&#x27;code&#x27;],zap())
+for v in vis:
+    a=v[&#x27;t0&#x27;]
+    if v.get(&#x27;step&#x27;):put(fx,a+.1,swish());put(fx,a+.35,thud(),.6)
+    elif v.get(&#x27;card&#x27;):put(fx,a+.1,swish())
+    elif v[&#x27;k&#x27;] not in(&#x27;strip&#x27;,&#x27;raw&#x27;):put(fx,a,swish(.28),.6)
+def c(i,x,o=0,g=1):
+    if i in at:put(fx,at[i][&#x27;start&#x27;]+o,x,g)
+if name==&#x27;long&#x27;:
+    put(fx,at[&#x27;b1&#x27;][&#x27;start&#x27;]-.25,chime());c(&#x27;c1&#x27;,pop(),1.2)
+    cue[&#x27;trash&#x27;]=W(&#x27;c2&#x27;,&#x27;uninstalled&#x27;);put(fx,cue[&#x27;trash&#x27;]+.35,thud(),1.2);put(fx,cue[&#x27;trash&#x27;],swish(.4))
+    cue[&#x27;yes&#x27;]=W(&#x27;c5&#x27;,&#x27;said yes&#x27;);cue[&#x27;live&#x27;]=W(&#x27;c6&#x27;,&#x27;it was&#x27;);put(fx,cue[&#x27;yes&#x27;],pop(700));put(fx,cue[&#x27;live&#x27;],chime())
+    for i in range(22):put(fx,cue[&#x27;yes&#x27;]+.9+(cue[&#x27;live&#x27;]-cue[&#x27;yes&#x27;]-.9)*i/22,tick(),.8)
+    c(&#x27;d2&#x27;,pop(),-.3);[put(fx,at[&#x27;d3&#x27;][&#x27;start&#x27;]+o,pop(500+90*n)) for n,o in enumerate((.3,2.6,4.6))]
+    [put(fx,at[&#x27;d5&#x27;][&#x27;start&#x27;]+.6+.35*n,pop(460)) for n in range(4)]
+    c(&#x27;e4&#x27;,typing(.3),-.35);c(&#x27;e5&#x27;,typing(.35),-.4);c(&#x27;e5&#x27;,zap(),.5,.5)
+    cue.update(smile=at[&#x27;g2&#x27;][&#x27;end&#x27;]-.1,eyes=at[&#x27;g4&#x27;][&#x27;end&#x27;]-.1,hearts=at[&#x27;g6&#x27;][&#x27;end&#x27;]-.1)
+    c(&#x27;h2&#x27;,pop(600));c(&#x27;h3&#x27;,quack());c(&#x27;h4&#x27;,quack(200),0,1.5);c(&#x27;h6&#x27;,quack(260),.1);c(&#x27;h6&#x27;,pop(800),.7);c(&#x27;h12&#x27;,quack(230),1.0,.7)
+    c(&#x27;h8&#x27;,swish(2.5),.4,.35)
+    for o in range(5):put(fx,at[&#x27;j4&#x27;][&#x27;start&#x27;]+2.3+.28*o,snip())
+    c(&#x27;j6&#x27;,typing(1.5),.1);c(&#x27;k4&#x27;,typing(.5),at[&#x27;k4&#x27;][&#x27;end&#x27;]-at[&#x27;k4&#x27;][&#x27;start&#x27;]-.9)
+    c(&#x27;l2&#x27;,crash(),1.25);c(&#x27;l3&#x27;,pop(180),2.3);c(&#x27;l3&#x27;,pop(150),2.5);c(&#x27;l4&#x27;,thud(),2.2);c(&#x27;l5&#x27;,chime())
+    [put(fx,at[&#x27;m1&#x27;][&#x27;start&#x27;]+o,pop(520+80*n)) for n,o in enumerate((5.2,5.6,6.0))];c(&#x27;m1&#x27;,typing(1.4),1.4)
+    for o in range(8):put(fx,at[&#x27;n1&#x27;][&#x27;start&#x27;]+1.1+.11*o,snip(),.8)
+    c(&#x27;n1&#x27;,thud(),at[&#x27;n1&#x27;][&#x27;end&#x27;]-at[&#x27;n1&#x27;][&#x27;start&#x27;]-.2);c(&#x27;n3&#x27;,chime(),1.6)
+    c(&#x27;n4&#x27;,typing(3),2.2);cue[&#x27;public&#x27;]=W(&#x27;n6&#x27;,&#x27;it goes&#x27;);put(fx,cue[&#x27;public&#x27;],chime((784,988,1319,1568)))
+    [put(fx,W(&#x27;o2&#x27;,w),pop(500+60*n)) for n,w in enumerate((&#x27;They have&#x27;,&#x27;They chose what&#x27;,&#x27;They chose your&#x27;,&#x27;And they say&#x27;))]
+    [put(fx,W(&#x27;o5&#x27;,w),pop(500+60*n)) for n,w in enumerate((&#x27;Put one&#x27;,&#x27;Ask Claude&#x27;,&#x27;Then ask&#x27;,&#x27;Say what&#x27;))]
+    cue.update(words2=at[&#x27;p4&#x27;][&#x27;end&#x27;]+.1,room2=W(&#x27;p6&#x27;,&#x27;Take away Ohm&#x27;)-.25,code2=at[&#x27;p6&#x27;][&#x27;end&#x27;]+.1)
+    put(fx,cue[&#x27;words2&#x27;],swish());put(fx,cue[&#x27;room2&#x27;],swish());put(fx,cue[&#x27;code2&#x27;],zap())
+else:
+    cue.update(smile=at[&#x27;g2&#x27;][&#x27;end&#x27;]-.1,eyes=at[&#x27;g4&#x27;][&#x27;end&#x27;]-.1,hearts=at[&#x27;g6&#x27;][&#x27;end&#x27;]-.1);c(&#x27;z1&#x27;,pop());cue[&#x27;back&#x27;]=at[&#x27;z1&#x27;][&#x27;start&#x27;]-.2
+for k in(&#x27;smile&#x27;,&#x27;eyes&#x27;,&#x27;hearts&#x27;):put(fx,cue[k],pop(300));put(fx,cue[k]+.1,pop(420),.6)
+# music: three separate layers, so the hosts can take them apart
+f=lambda m:440*2**((m-69)/12);bpm=104;beat=60/bpm;bar=4*beat
+def note(m,d,k):
+    q=T(d);w=2*np.pi*f(m)*q
+    if k==&#x27;bass&#x27;:return np.tanh(1.5*(np.sin(w)+.35*np.sin(2*w)))*np.exp(-q*3)*np.minimum(1,q/.006)
+    return (np.sin(w)+.45*np.sin(2*w)*np.exp(-q*5)+.2*np.sin(3*w)*np.exp(-q*9))*np.exp(-q*3.2)*np.minimum(1,q/.004)
+PR=[(50,[57,60,65,69]),(55,[59,62,65,69]),(48,[55,59,64,67]),(57,[55,61,64,67]),(50,[57,60,65,69]),(55,[58,62,65,70]),(53,[57,60,64,69]),(57,[55,61,64,69])]
+n8=int(SR*bar*8);ST={k:np.zeros(n8+SR*3) for k in(&#x27;bass&#x27;,&#x27;piano&#x27;,&#x27;drums&#x27;)};NT=[];nn=rng.normal(0,1,int(SR*.15))
+kick=.5*np.exp(-T(.22)*15)*np.sin(2*np.pi*(105*T(.22)-190*T(.22)**2));clap=.14*np.exp(-T(.15)*26)*nn;hat=.05*np.exp(-T(.06)*75)*nn[:len(T(.06))]
+for b,(r,ch) in enumerate(PR):
+    for q,o in((0,0),(.75,0),(1.5,7),(2.5,12),(3.5,10 if b%2 else 7)):put(ST[&#x27;bass&#x27;],(b*4+q)*beat,.3*note(r-12+o,.5,&#x27;bass&#x27;));NT.append([&#x27;bass&#x27;,b*4+q,.45,r-12+o])
+    for q in((.5,1.5,3) if b%2 else (0,1.5,2.75)):
+        for m in ch:put(ST[&#x27;piano&#x27;],(b*4+q)*beat,.065*note(m,1.1,&#x27;p&#x27;));NT.append([&#x27;piano&#x27;,b*4+q,.5,m])
+    for q,m in((2,ch[3]+12),(2.5,ch[2]+12),(3.25,ch[1]+12)):put(ST[&#x27;piano&#x27;],(b*4+q)*beat,.06*note(m,.8,&#x27;p&#x27;));NT.append([&#x27;piano&#x27;,b*4+q,.3,m])
+    for q,x,m in((0,kick,0),(1,clap,1),(1.75,kick*.7,0),(2.5,kick,0),(3,clap,1)):put(ST[&#x27;drums&#x27;],(b*4+q)*beat,x);NT.append([&#x27;drums&#x27;,b*4+q,.2,m])
+    for i in range(8):put(ST[&#x27;drums&#x27;],(b*4+i/2)*beat,hat*(1.3 if i%2 else .7));NT.append([&#x27;drums&#x27;,b*4+i/2,.1,2])
+tm=np.arange(N)/SR;mus=np.zeros(N);solo=np.zeros(N);mv=[]
+if name==&#x27;long&#x27;:
+    a,b1=at[&#x27;i2&#x27;][&#x27;end&#x27;]+.05,at[&#x27;i6&#x27;][&#x27;end&#x27;];
+    mv=dict(bass=a,piano=at[&#x27;i3&#x27;][&#x27;end&#x27;]+.05,drums=at[&#x27;i4&#x27;][&#x27;end&#x27;]+.05,stop=at[&#x27;i6&#x27;][&#x27;start&#x27;]-.15,back=at[&#x27;j1&#x27;][&#x27;start&#x27;]-.5,zero=a)
+    cue[&#x27;music&#x27;]=mv
+for k,x in ST.items():
+    x[:len(x)-n8]+=x[n8:];x=x[:n8];g=np.ones(N)
+    if mv:
+        z=int(mv[&#x27;zero&#x27;]*SR)%n8;x=np.roll(x,z) # the loop starts cleanly when the bass does
+        g[(tm&gt;at[&#x27;i2&#x27;][&#x27;start&#x27;])&amp;(tm&lt;mv[k])]=0;g[(tm&gt;=mv[&#x27;stop&#x27;])&amp;(tm&lt;mv[&#x27;back&#x27;])]=0
+    mus+=np.tile(x,N//n8+1)[:N]*lp(np.concatenate([g,np.ones(479)*g[-1]]),480)[:N]
+if &#x27;code&#x27; in cue:mus*=1-.0*tm
+if &#x27;room&#x27; in cue:mus*=np.interp(tm,[cue[&#x27;code&#x27;]-.02,cue[&#x27;code&#x27;],at[&#x27;a7&#x27;][&#x27;end&#x27;],at[&#x27;a7&#x27;][&#x27;end&#x27;]+.3],[1,.25,.25,1])
+if name==&#x27;long&#x27;:
+    sil=lambda a,b:np.interp(tm,[a-.15,a,b,b+.3],[1,0,0,1]);mus*=sil(at[&#x27;r1&#x27;][&#x27;start&#x27;]-.5,at[&#x27;j3&#x27;][&#x27;start&#x27;]-.3)*sil(at[&#x27;k2&#x27;][&#x27;start&#x27;]-.1,at[&#x27;k2&#x27;][&#x27;end&#x27;]+.2)*np.interp(tm,[cue[&#x27;code2&#x27;]-.05,cue[&#x27;code2&#x27;]],[1,.35])
+    # the pretend clip has room noise, and its quiet parts are found for real by ffmpeg
+    ra,rb=at[&#x27;r1&#x27;][&#x27;start&#x27;]-.6,at[&#x27;j3&#x27;][&#x27;start&#x27;]-.5;q=(tm&gt;=ra)&amp;(tm&lt;rb);room=lp(rng.normal(0,1,N+7),8)[:N]*.006;voice[q]+=room[q];q2=(tm&gt;=at[&#x27;r5&#x27;][&#x27;start&#x27;]-.35)&amp;(tm&lt;at[&#x27;r5&#x27;][&#x27;end&#x27;]+.25);voice[q2]+=room[q2]
+    put(voice,at[&#x27;r3&#x27;][&#x27;start&#x27;]-.18,thud()*1.1+0);R=voice[int(ra*SR):int(rb*SR)];sf.write(&#x27;raw.wav&#x27;,R,SR)
+    o=subprocess.run([&#x27;ffmpeg&#x27;,&#x27;-hide_banner&#x27;,&#x27;-i&#x27;,&#x27;raw.wav&#x27;,&#x27;-af&#x27;,&#x27;silencedetect=noise=-34dB:d=0.6&#x27;,&#x27;-f&#x27;,&#x27;null&#x27;,&#x27;-&#x27;],capture_output=True,text=True).stderr
+    s0=[float(x) for x in re.findall(r&#x27;silence_start: ([\d.-]+)&#x27;,o)];s1=[float(x) for x in re.findall(r&#x27;silence_end: ([\d.]+)&#x27;,o)]+[rb-ra]
+    h=SR//40;cue[&#x27;raw&#x27;]=dict(t0=ra,t1=rb,sil=[[max(0,a),b] for a,b in zip(s0,s1)],wave=[round(float(np.abs(R[i:i+h]).max()),3) for i in range(0,len(R),h)],lines=[[l[&#x27;start&#x27;]-ra,l[&#x27;end&#x27;]-ra,l[&#x27;text&#x27;]] for l in lines if l[&#x27;id&#x27;] in(&#x27;r1&#x27;,&#x27;r2&#x27;,&#x27;r3&#x27;,&#x27;r4&#x27;)]);print(&#x27;silences&#x27;,cue[&#x27;raw&#x27;][&#x27;sil&#x27;])
+e=lp(np.concatenate([np.abs(voice),np.zeros(11999)]),12000)[:N];e=np.roll(e,-6000);k=np.clip(e/.045,0,1);k=np.roll(lp(np.concatenate([k,np.zeros(9599)]),9600)[:N],-4800)
+mus*=np.interp(tm,[0,.05,D-(2.5 if name==&#x27;long&#x27; else .6),D],[0,1,1,0]);lvl=np.full(N,.30)
+if mv:lvl=np.interp(tm,[mv[&#x27;zero&#x27;]-.1,mv[&#x27;zero&#x27;],mv[&#x27;stop&#x27;],mv[&#x27;stop&#x27;]+.1],[.30,.62,.62,.30])
+m=voice+fx*.7*(1-.35*k)+mus*lvl*(1-.55*k);m=m[:int(D*SR)];m=np.tanh(m*1.4)/1.2;m*=.89/np.abs(m).max();sf.write(name+&#x27;.wav&#x27;,np.stack([m,m],1),SR)
+o=subprocess.run([&#x27;ffmpeg&#x27;,&#x27;-hide_banner&#x27;,&#x27;-i&#x27;,name+&#x27;.wav&#x27;,&#x27;-af&#x27;,&#x27;silencedetect=noise=-45dB:d=0.3,ebur128&#x27;,&#x27;-f&#x27;,&#x27;null&#x27;,&#x27;-&#x27;],capture_output=True,text=True).stderr
+gaps=[float(x) for x in re.findall(r&#x27;silence_duration: ([\d.]+)&#x27;,o)]
+json.dump(dict(dur=D,lines=lines,vis=vis,cue=cue,notes=NT,beat=beat,chk=dict(frames=round(D*30),gap=max(gaps+[0]),loud=float(re.findall(r&#x27;I:\s+(-[\d.]+) LUFS&#x27;,o)[-1]))),open(name+&#x27;.json&#x27;,&#x27;w&#x27;))
+print(name,round(D,1),&#x27;s&#x27;,round(D*30),&#x27;frames; gaps&#x27;,gaps,re.findall(r&#x27;I:\s+(-[\d.]+) LUFS&#x27;,o)[-1])
+</pre></details><details><summary>render.js: draws every picture</summary><pre>// node render.js &lt;long|short&gt; &lt;part&gt; &lt;parts&gt; &lt;out.mp4&gt;  |  &lt;name&gt; still &lt;prefix&gt; t1,t2,...  |  &lt;name&gt; small &lt;part&gt; &lt;parts&gt; (little pictures used inside the video)
+process.chdir(&#x27;./&#x27;);
+const {createCanvas,loadImage,GlobalFonts}=require(&#x27;./node_modules/@napi-rs/canvas&#x27;);const {spawn}=require(&#x27;child_process&#x27;);const fs=require(&#x27;fs&#x27;);
+const R=require(&#x27;./rig&#x27;),F=&#x27;./&#x27;;GlobalFonts.registerFromPath(F+&#x27;BowlbyOne.ttf&#x27;,&#x27;Bowlby&#x27;);GlobalFonts.registerFromPath(F+&#x27;ShareTechMono.ttf&#x27;,&#x27;Mono&#x27;);GlobalFonts.registerFromPath(F+&#x27;CaveatBrush.ttf&#x27;,&#x27;Brush&#x27;);
+const [,,name,A1,A2,A3]=process.argv,VERT=name===&#x27;short&#x27;,W=VERT?1080:1920,H=VERT?1920:1080,FPS=30,J=JSON.parse(fs.readFileSync(name+&#x27;.json&#x27;)),L=J.lines,VS=J.vis,Q=J.cue;
+const INK=&#x27;#1b1626&#x27;,RED=&#x27;#f03a34&#x27;,YEL=&#x27;#ffd23f&#x27;,TAN=&#x27;#e9c68c&#x27;,MAT=&#x27;#0f6a5d&#x27;,WHT=&#x27;#fffdf6&#x27;;const {cl,hash,mix}=R;
+const sm=k=&gt;{k=cl(k);return k*k*(3-2*k)},back=k=&gt;{k=cl(k)-1;return 1+2.4*k*k*k+1.4*k*k};
+const at={};for(const l of L)at[l.id]=l;const st=id=&gt;at[id]?.start??1e9,en=id=&gt;at[id]?.end??1e9,wd=(id,w)=&gt;{const l=at[id];if(!l)return 1e9;const k=l.text.indexOf(w);if(k&lt;0)throw Error(id+w);return l.start+(l.end-l.start)*k/l.text.length};
+let cv=createCanvas(W,H),c=cv.getContext(&#x27;2d&#x27;);
+const SRC=fs.readFileSync(&#x27;./rig.js&#x27;,&#x27;utf8&#x27;).split(&#x27;// ---------- SPARKY&#x27;)[1].replace(/\s+/g,&#x27; &#x27;),SRCO=fs.readFileSync(&#x27;./rig.js&#x27;,&#x27;utf8&#x27;).split(&#x27;// ---------- OHM&#x27;)[1].replace(/\s+/g,&#x27; &#x27;),ME=fs.readFileSync(&#x27;render.js&#x27;,&#x27;utf8&#x27;).split(&#x27;\n&#x27;).slice(8).join(&#x27; &#x27;).replace(/\s+/g,&#x27; &#x27;);
+// ---- hosts: tracks of moods made from the script
+const FIX={s:{worried:&#x27;scared&#x27;,amazed:&#x27;excited&#x27;,disagree:&#x27;angry&#x27;,smug:&#x27;happy&#x27;},o:{excited:&#x27;amazed&#x27;,scared:&#x27;worried&#x27;,love:&#x27;happy&#x27;,idea:&#x27;smug&#x27;,burnt:&#x27;sad&#x27;}};for(const l of L){const w=l.who===&#x27;o&#x27;?&#x27;o&#x27;:&#x27;s&#x27;,o=w===&#x27;s&#x27;?&#x27;o&#x27;:&#x27;s&#x27;;l.mood=FIX[w][l.mood]??l.mood;l.react=FIX[o][l.react]??l.react}
+const TR={s:[[0,&#x27;neutral&#x27;,{px:.3}]],o:[[0,&#x27;neutral&#x27;,{px:-.3}]]};
+for(const l of L){const w=l.who===&#x27;o&#x27;?&#x27;o&#x27;:&#x27;s&#x27;,o=w===&#x27;s&#x27;?&#x27;o&#x27;:&#x27;s&#x27;,s=l.start;for(const[a,m]of[[w,l.mood],[o,l.react]])if(!(a===&#x27;s&#x27;?R.S:R.O)[m])throw Error(l.id+m);
+ TR[w].push([s-.1,l.mood,{mopen:0,px:w===&#x27;s&#x27;?.35:-.35}]);TR[o].push([s+(l.id[0]===&#x27;e&#x27;?.1:.3),l.react,{mopen:o===&#x27;s&#x27;&amp;&amp;/excited|happy/.test(l.react)?.3:0,px:o===&#x27;s&#x27;?.7:-.7,...(l.react===&#x27;neutral&#x27;?(o===&#x27;o&#x27;?{lid:.35}:{smile:.6}):{})}])}
+const talk=(w,t)=&gt;{for(const l of L)if((l.who===&#x27;o&#x27;)===(w===&#x27;o&#x27;)&amp;&amp;l.who!==&#x27;sx&#x27;+(w===&#x27;o&#x27;?&#x27;-&#x27;:&#x27;-&#x27;)&amp;&amp;t&gt;=l.start&amp;&amp;t&lt;l.end){const i=Math.floor((t-l.start)*60),e=j=&gt;l.env[Math.max(0,Math.min(l.env.length-1,j))];return{o:(e(i-1)[0]+2*e(i)[0]+e(i+1)[0])/4*.85,w:(e(i-1)[1]+e(i)[1]+e(i+1)[1])/3}}return null};
+const state=(w,t,tr=TR[w])=&gt;{let i=tr.length-1;while(i&gt;0&amp;&amp;tr[i][0]&gt;t)i--;return R.stateAt(w,tr.slice(Math.max(0,i-3),i+1),t)};
+function who(w,t,x,y,k,f,g=c){const s=state(w,t);if(f)f(s);g.save();g.translate(x,y);g.scale(k,k);if(w===&#x27;s&#x27;)R.sparky(g,s,t,talk(&#x27;s&#x27;,t));else R.ohm(g,s,t+.4,talk(&#x27;o&#x27;,t),null);g.restore()}
+const sides=(t,o={})=&gt;{if(!o.noS)who(&#x27;s&#x27;,t,186,1046,.88,s=&gt;{s.px=.7});if(!o.noO)who(&#x27;o&#x27;,t,1740,1046,.88,s=&gt;{s.px=-.7})};
+// ---- drawing helpers
+const T=(s,x,y,px,col=INK,al=&#x27;center&#x27;,font=&#x27;Bowlby&#x27;,out)=&gt;{c.font=`${px}px ${font}`;c.textAlign=al;c.textBaseline=&#x27;alphabetic&#x27;;if(out){c.lineWidth=px*.2;c.lineJoin=&#x27;round&#x27;;c.strokeStyle=out;c.strokeText(s,x,y)}c.fillStyle=col;c.fillText(s,x,y)};
+const tw=(s,px,font=&#x27;Bowlby&#x27;)=&gt;{c.font=`${px}px ${font}`;return c.measureText(s).width};
+const wrap=(s,w,px,font)=&gt;{const out=[];let q=&#x27;&#x27;;for(const a of s.split(&#x27; &#x27;)){if(q&amp;&amp;tw(q+&#x27; &#x27;+a,px,font)&gt;w){out.push(q);q=a}else q=q?q+&#x27; &#x27;+a:a}out.push(q);return out};
+const at2=(x,y,k,r,f)=&gt;{if(k&lt;=.004)return;c.save();c.translate(x,y);c.rotate(r);c.scale(k,k);f();c.restore()};
+const box=(x,y,w,h,r,fill,lw=6,s=INK)=&gt;{c.beginPath();c.roundRect(x,y,w,h,r);if(lw){c.lineWidth=lw;c.strokeStyle=s;c.stroke()}if(fill){c.fillStyle=fill;c.fill()}};
+const card=(x,y,w,h,fill=WHT,r=14)=&gt;{c.fillStyle=&#x27;rgba(8,10,22,.36)&#x27;;c.beginPath();c.roundRect(x+10,y+13,w,h,r);c.fill();box(x,y,w,h,r,fill,7)};
+const tape=(x,y,r,w=120)=&gt;{c.save();c.translate(x,y);c.rotate(r);c.fillStyle=&#x27;rgba(255,226,130,.88)&#x27;;c.fillRect(-w/2,-20,w,40);c.fillStyle=&#x27;rgba(255,255,255,.25)&#x27;;c.fillRect(-w/2,-20,w,12);c.restore()};
+const ln=(p,w,s)=&gt;{c.beginPath();p.forEach((q,i)=&gt;i?c.lineTo(...q):c.moveTo(...q));c.lineWidth=w;c.lineCap=c.lineJoin=&#x27;round&#x27;;c.strokeStyle=s;c.stroke()};
+const tick=(x,y,z,col=&#x27;#12a05c&#x27;)=&gt;{ln([[x-z*.5,y],[x-z*.1,y+z*.42],[x+z*.62,y-z*.5]],z*.42,INK);ln([[x-z*.5,y],[x-z*.1,y+z*.42],[x+z*.62,y-z*.5]],z*.22,col)};
+const cross=(x,y,z,k=1,col=RED)=&gt;{const a=cl(k*2),b=cl(k*2-1);for(const[w,s]of[[z*.44,INK],[z*.24,col]]){ln([[x-z,y-z],[x-z+2*z*a,y-z+2*z*a]],w,s);if(b&gt;0)ln([[x+z,y-z],[x+z-2*z*b,y-z+2*z*b]],w,s)}};
+const IM={};const img=async f=&gt;IM[f]??=await loadImage(f).catch(()=&gt;null);
+const MC={a:[&#x27;#16806f&#x27;,&#x27;#0a4f46&#x27;],c:[&#x27;#3a4cae&#x27;,&#x27;#1e2864&#x27;],d:[&#x27;#7b3f92&#x27;,&#x27;#41204f&#x27;],e:[&#x27;#1f7ba6&#x27;,&#x27;#0f4260&#x27;],f:[&#x27;#5d4bb8&#x27;,&#x27;#31266b&#x27;],g:[&#x27;#16806f&#x27;,&#x27;#0a4f46&#x27;],h:[&#x27;#a34a73&#x27;,&#x27;#5a2340&#x27;],i:[&#x27;#2a63bd&#x27;,&#x27;#143566&#x27;],j:[&#x27;#63852c&#x27;,&#x27;#344812&#x27;],k:[&#x27;#4a5a7d&#x27;,&#x27;#232c42&#x27;],l:[&#x27;#8a3150&#x27;,&#x27;#4a1628&#x27;],m:[&#x27;#1f7ba6&#x27;,&#x27;#0f4260&#x27;],n:[&#x27;#16806f&#x27;,&#x27;#0a4f46&#x27;],o:[&#x27;#7b3f92&#x27;,&#x27;#41204f&#x27;],p:[&#x27;#16806f&#x27;,&#x27;#0a4f46&#x27;]};MC.b=MC.a;MC.z=MC.d;
+const MS={};let CH=&#x27;a&#x27;;function mat(){let MATC=MS[CH];if(!MATC){MATC=MS[CH]=createCanvas(W,H);const o=c;c=MATC.getContext(&#x27;2d&#x27;);const g=c.createRadialGradient(W/2,H*.4,80,W/2,H*.45,Math.max(W,H)*.7);g.addColorStop(0,MC[CH][0]);g.addColorStop(1,MC[CH][1]);c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(let i=0;i*30&lt;Math.max(W,H);i++){c.strokeStyle=i%4?&#x27;rgba(235,255,200,.07)&#x27;:&#x27;rgba(240,255,190,.2)&#x27;;c.lineWidth=i%4?1.5:2.5;c.beginPath();c.moveTo(i*30,0);c.lineTo(i*30,H);c.moveTo(0,i*30);c.lineTo(W,i*30);c.stroke()}
+  c.strokeStyle=&#x27;rgba(240,255,190,.16)&#x27;;c.lineWidth=2.5;c.beginPath();c.moveTo(0,H);c.lineTo(H,0);c.moveTo(W,H);c.lineTo(W-H,0);c.stroke();for(const r of[240,480]){c.beginPath();c.arc(W/2,H*.5,r,0,7);c.stroke()}
+  for(let i=1;i&lt;20;i++){c.fillStyle=&#x27;rgba(240,255,190,.34)&#x27;;c.font=&#x27;22px Mono&#x27;;c.textAlign=&#x27;left&#x27;;if(i*120&lt;W)c.fillText(i,i*120+6,22);if(i*120&lt;H)c.fillText(i,6,i*120-6)}c=o}c.drawImage(MATC,0,0)}
+function checker(){const z=40;c.fillStyle=&#x27;#fff&#x27;;c.fillRect(0,0,W,H);c.fillStyle=&#x27;#d5d5dc&#x27;;for(let y=0;y&lt;H/z;y++)for(let x=y%2;x&lt;W/z;x+=2)c.fillRect(x*z,y*z,z,z)}
+function codewall(t,al=.34){c.fillStyle=&#x27;#120f1f&#x27;;c.fillRect(0,0,W,H);c.font=&#x27;22px Mono&#x27;;c.textAlign=&#x27;left&#x27;;c.fillStyle=`rgba(126,205,190,${al})`;const n=Math.ceil(W/11)+4;for(let y=0;y&lt;H/30+1;y++){const o=((y*997+Math.floor(t*1.2)*n)%(ME.length-n));c.fillText(ME.slice(o,o+n),-4,y*30+24-((t*1.2)%1)*0)}}
+// a host made only of their own code: the letters are a window onto the moving drawing
+let OA,OB;function coded(w,t,x,y,k,grow=1){OA??=createCanvas(W,H);OB??=createCanvas(W,H);const a=OA.getContext(&#x27;2d&#x27;),b=OB.getContext(&#x27;2d&#x27;);a.clearRect(0,0,W,H);R.COS.flat=1;who(w,t,x,y,k,s=&gt;{s.glow=Math.max(s.glow,.75);s.smoke=0;s.sparks=0},a);R.COS.flat=0;
+ b.globalCompositeOperation=&#x27;source-over&#x27;;b.clearRect(0,0,W,H);const px=VERT?13:13;b.font=`bold ${px}px Mono`;b.fillStyle=&#x27;#fff&#x27;;const src=w===&#x27;s&#x27;?SRC:SRCO,cw=px*.54,x0=x-260*k,x1=x+260*k,y0=y-620*k,n=Math.ceil((x1-x0)/cw);let q=Math.floor(t*6)*0;for(let yy=y0;yy&lt;y+10;yy+=px*.86){b.fillText(src.slice(q%(src.length-n),q%(src.length-n)+n),x0,yy);q+=n}
+ b.globalCompositeOperation=&#x27;source-in&#x27;;b.drawImage(OA,0,0);c.save();if(grow&lt;1){c.globalAlpha=grow}c.globalAlpha*=.3;c.drawImage(OA,0,0);c.globalAlpha=grow;c.drawImage(OB,0,0);c.drawImage(OB,0,0);c.restore()}
+function step(s,u){const k=back(u/.35),n=s.match(/^(\d)\s+(.*)/);const x=VERT?W/2:960;c.save();c.translate(x,62);c.scale(k,k);const px=46,tx=n?n[2]:s,w=tw(tx,px)+56+(n?78:0);box(-w/2,-42,w,82,14,YEL,7);if(n){box(-w/2+12,-30,60,58,10,INK,0);T(n[1],-w/2+42,17,44,YEL)}T(tx,-w/2+(n?92:28),17,px,INK,&#x27;left&#x27;);c.restore()}
+function pill(s,x,y,px,fill,col=&#x27;#fff&#x27;,al=0){const w=tw(s,px)+px*1.1;box(x-(al?0:w/2),y-px*.95,w,px*1.5,px*.4,fill,5);T(s,x+(al?px*.55:-w/2+px*.55),y+px*.14,px,col,&#x27;left&#x27;);return w}
+// ---- pictures of things
+function pizza(x,y,z,r=0){at2(x,y,z,r,()=&gt;{c.beginPath();c.moveTo(0,120);c.lineTo(-95,-70);c.quadraticCurveTo(0,-120,95,-70);c.closePath();c.lineWidth=16;c.lineJoin=&#x27;round&#x27;;c.strokeStyle=INK;c.stroke();c.fillStyle=&#x27;#ffc53d&#x27;;c.fill();c.beginPath();c.moveTo(-95,-70);c.quadraticCurveTo(0,-120,95,-70);c.lineWidth=40;c.lineCap=&#x27;round&#x27;;c.strokeStyle=INK;c.stroke();c.lineWidth=26;c.strokeStyle=&#x27;#d98a3d&#x27;;c.stroke();for(const[a,b,q]of[[-36,-26,21],[34,-18,23],[0,38,19]]){c.beginPath();c.arc(a,b,q,0,7);c.lineWidth=6;c.strokeStyle=&#x27;#8d1f14&#x27;;c.stroke();c.fillStyle=&#x27;#e0402c&#x27;;c.fill()}})}
+function duck(x,y,z,hat,t=0,fl=1){at2(x,y+Math.abs(Math.sin(t*5))*-8,z,Math.sin(t*5)*.04,()=&gt;{c.scale(fl,1);const sh=(f,col)=&gt;{c.beginPath();f();c.lineWidth=14;c.lineJoin=&#x27;round&#x27;;c.strokeStyle=INK;c.stroke();c.fillStyle=col;c.fill()};
+ ln([[-18,86],[-18,120],[8,120]],12,&#x27;#f08a1d&#x27;);ln([[26,86],[26,120],[52,120]],12,&#x27;#f08a1d&#x27;);sh(()=&gt;{c.moveTo(-130,-20);c.bezierCurveTo(-120,110,110,120,104,20);c.bezierCurveTo(100,-10,70,-20,50,-16);c.bezierCurveTo(0,0,-60,20,-130,-20)},&#x27;#ffd93b&#x27;);sh(()=&gt;c.ellipse(66,-60,56,54,0,0,7),&#x27;#ffd93b&#x27;);c.fillStyle=&#x27;#ffd93b&#x27;;c.fillRect(20,-30,70,44);sh(()=&gt;{c.moveTo(112,-74);c.quadraticCurveTo(168,-70,172,-50);c.quadraticCurveTo(150,-32,108,-38);c.closePath()},&#x27;#f08a1d&#x27;);c.fillStyle=INK;c.beginPath();c.arc(84,-74,9,0,7);c.fill();c.fillStyle=&#x27;#fff&#x27;;c.beginPath();c.arc(87,-77,3,0,7);c.fill();c.beginPath();c.moveTo(-50,26);c.quadraticCurveTo(-10,66,34,30);c.lineWidth=9;c.strokeStyle=&#x27;#d99a10&#x27;;c.stroke();
+ if(hat){c.save();c.translate(60,-104);c.rotate(-.12);box(-34,-78,68,76,6,&#x27;#2b2540&#x27;,9);box(-62,-10,124,18,8,&#x27;#2b2540&#x27;,9);c.fillStyle=RED;c.fillRect(-33,-30,66,16);c.restore()}})}
+function laptop(x,y,z){at2(x,y,z,0,()=&gt;{box(-130,-170,260,170,14,&#x27;#3b3550&#x27;,9);box(-114,-154,228,138,6,&#x27;#bfe8ff&#x27;,0);box(-165,0,330,24,[4,4,16,16],&#x27;#c9c6d6&#x27;,9)})}
+function pi(x,y,z){at2(x,y,z,0,()=&gt;{box(-130,-90,260,180,16,&#x27;#1f9a55&#x27;,9);box(-50,-42,84,84,8,&#x27;#22202c&#x27;,5);for(let i=0;i&lt;20;i++){c.fillStyle=YEL;c.fillRect(-112+i*11,-80,7,16)}for(const yy of[-50,10])box(96,yy,48,44,4,&#x27;#c9c6d6&#x27;,6);box(-90,64,50,34,4,&#x27;#c9c6d6&#x27;,6);for(const[a,b]of[[-108,-40],[-108,10],[60,58]]){c.fillStyle=&#x27;#0f5c31&#x27;;c.fillRect(a,b,26,18)}})}
+function film(x,y,z){at2(x,y,z,0,()=&gt;{box(-120,-85,240,170,14,INK,0);for(let i=0;i&lt;7;i++){c.fillStyle=&#x27;#fff&#x27;;c.fillRect(-108+i*33,-76,18,14);c.fillRect(-108+i*33,62,18,14)}box(-106,-52,212,104,4,RED,0);c.fillStyle=&#x27;#fff&#x27;;c.beginPath();c.moveTo(-22,-32);c.lineTo(34,0);c.lineTo(-22,32);c.fill()})}
+function cutapp(x,y,z,r=0){at2(x,y,z,r,()=&gt;{box(-120,-120,240,240,54,&#x27;#3a3550&#x27;,9);const q=[[&#x27;#4aa8ff&#x27;,0,110],[&#x27;#8f6bff&#x27;,120,70],[&#x27;#31c48d&#x27;,20,90],[&#x27;#ffb02e&#x27;,0,60],[&#x27;#ff6b6b&#x27;,70,110]];for(let i=0;i&lt;3;i++){box(-88+(i*26),-62+i*46,[120,92,112][i],34,7,q[i][0],0)}box(-88,76,176,8,4,&#x27;#6b6488&#x27;,0);ln([[24,-90],[24,92]],8,&#x27;#fff&#x27;);c.fillStyle=&#x27;#fff&#x27;;c.beginPath();c.moveTo(8,-98);c.lineTo(40,-98);c.lineTo(24,-76);c.fill()})}
+function phone(x,y,z,f){at2(x,y,z,0,()=&gt;{box(-120,-230,240,460,34,&#x27;#22202c&#x27;,9);box(-104,-206,208,412,18,&#x27;#eef1f6&#x27;,0);f&amp;&amp;f()})}
+function bubble(s,x,y,w,px,fill,col,tail){const ls=wrap(s,w-px*1.6,px,&#x27;Inter&#x27;),h=ls.length*px*1.28+px*1.1;c.fillStyle=&#x27;rgba(8,10,22,.36)&#x27;;c.beginPath();c.roundRect(x+9,y+12,w,h,px);c.fill();if(tail){c.beginPath();c.moveTo(x+w-px*2.2,y+h-4);c.lineTo(x+w-px*.3,y+h+px);c.lineTo(x+w-px*.8,y+h-px);c.closePath();c.lineWidth=12;c.lineJoin=&#x27;round&#x27;;c.strokeStyle=INK;c.stroke()}box(x,y,w,h,px,fill,7);if(tail){c.fillStyle=fill;c.beginPath();c.moveTo(x+w-px*2.2,y+h-4);c.lineTo(x+w-px*.3,y+h+px);c.lineTo(x+w-px*.8,y+h-px);c.fill()}ls.forEach((q,i)=&gt;T(q,x+px*.8,y+px*1.3+i*px*1.28,px,col,&#x27;left&#x27;,&#x27;Inter&#x27;));return h}
+const typed=(s,t,a,d)=&gt;s.slice(0,Math.round(s.length*cl((t-a)/d)));
+const small=async s=&gt;img(`out/th/${String(Math.max(0,Math.min(Math.floor(J.dur)-1,Math.round(s)))).padStart(4,&#x27;0&#x27;)}.jpg`);
+const MSG=&quot;I want you to make a video telling the world how you make videos for me and how you edit for me and do the overlays and the whole ball of wax.&quot;;
+const MOODS=()=&gt;({});
+// ---- every kind of scene
+const K={
+ async strip(v,t,u){const w1=Q.words,w2=Q.room,w3=Q.code,z=cl((t-w3)/.35);
+  if(t&lt;w2){mat()}else if(t&lt;w3)checker();else codewall(t,.10+.28*sm((t-st(&#x27;a7&#x27;))/1.2));
+  if(t&gt;=w2&amp;&amp;t&lt;w2+.45){c.save();const k=sm((t-w2)/.45);c.beginPath();c.rect(0,0,W,H*(1-k));c.clip();mat();c.restore()}
+  const X=VERT?[300,790,1.12,1560]:[610,1310,1.32,1010];if(t&lt;w3)who(&#x27;s&#x27;,t,X[0],X[3],X[2]);who(&#x27;o&#x27;,t,X[1],X[3],X[2]);
+  if(t&gt;=w3){if(z&lt;1)who(&#x27;s&#x27;,t,X[0],X[3],X[2],s=&gt;{});c.save();c.restore();if(z&lt;1){c.globalAlpha=z;c.fillStyle=&#x27;#120f1f&#x27;;c.fillRect(0,0,X[0]+330*X[2],H);c.globalAlpha=1}coded(&#x27;s&#x27;,t,X[0],X[3],X[2],z)}
+  const k=sm((t-w1)/.4),y0=VERT?530:170;if(k&lt;1){c.save();c.translate(0,-k*520);c.rotate(k*.06);const q=VERT?[&#x27;NOBODY&#x27;,&#x27;EDITED THIS&#x27;]:[&#x27;NOBODY EDITED THIS&#x27;];q.forEach((s,i)=&gt;at2(W/2,y0+i*130,back((u-.2-i*.15)/.35),0,()=&gt;T(s,0,0,VERT?118:124,YEL,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK)));if(!VERT){c.restore();c.save();c.translate(0,k*200);at2(610,1052,back((u-.5)/.3),0,()=&gt;pill(&#x27;Sparky&#x27;,0,0,34,RED));at2(1310,1052,back((u-.65)/.3),0,()=&gt;pill(&#x27;Ohm&#x27;,0,0,34,&#x27;#8a5a2c&#x27;))}c.restore()}
+ },
+ async set(v,t,u){mat();const X=VERT?[300,790,1.12,1560]:[640,1290,1.34,1010];if(v.back){const k=back(u/.4);who(&#x27;s&#x27;,t,X[0],X[3],X[2]*Math.max(.05,k))}else who(&#x27;s&#x27;,t,X[0],X[3],X[2]);who(&#x27;o&#x27;,t,X[1],X[3],X[2]);if(v.id===&#x27;o3&#x27;){const a=wd(&#x27;o4&#x27;,&#x27;But if&#x27;);if(t&lt;a)at2(960,230,back(u/.3),0,()=&gt;{cutapp(0,0,1.25);if(t&gt;st(&#x27;o4&#x27;))at2(120,110,back((t-st(&#x27;o4&#x27;))/.3),0,()=&gt;tick(0,0,90))});else at2(960,250,back((t-a)/.3),0,()=&gt;{for(let i=0;i&lt;8;i++){const q=Math.PI*(1+i/7),r0=150+6*Math.sin(t*5);ln([[Math.cos(q)*r0,Math.sin(q)*r0-20],[Math.cos(q)*(r0+34),Math.sin(q)*(r0+34)-20]],13,YEL)}c.beginPath();c.arc(0,-20,104,2.4,.74);c.lineTo(44,92);c.lineTo(-44,92);c.closePath();c.lineWidth=18;c.lineJoin=&#x27;round&#x27;;c.strokeStyle=INK;c.stroke();c.fillStyle=YEL;c.fill();box(-44,92,88,54,10,&#x27;#c9c6d6&#x27;,9);ln([[-40,118],[40,118]],7,INK)})}
+  if(v.id===&#x27;k5&#x27;&amp;&amp;t&gt;wd(&#x27;k6&#x27;,&#x27;Tell us&#x27;))at2(960,170,back((t-wd(&#x27;k6&#x27;,&#x27;Tell us&#x27;))/.3),-.02,()=&gt;pill(&#x27;Did it sound right?&#x27;,0,0,84,YEL,INK));if(v.card)at2(W/2,150,back((u-.05)/.35),-.02,()=&gt;pill(v.card,0,0,VERT?60:84,YEL,INK));if(VERT)at2(W/2,470,back((u-.1)/.35),-.02,()=&gt;{pill(&#x27;Full video&#x27;,0,0,84,YEL,INK);pill(&#x27;link below&#x27;,0,130,64,WHT,INK)})},
+ async menu(v,t,u){mat();sides(t);const q=[[&#x27;The script&#x27;,450,250,-.05],[&#x27;The voices&#x27;,1090,210,.04],[&#x27;The edit&#x27;,470,590,.04],[&#x27;The upload&#x27;,1100,560,-.04]];const ws=[&#x27;The script&#x27;,&#x27;the voices&#x27;,&#x27;the edit&#x27;,&#x27;the upload&#x27;];
+  q.forEach(([s,x,y,r],i)=&gt;at2(x+190,y+90,back((t-wd(&#x27;b2&#x27;,ws[i])+.05)/.3),r,()=&gt;{card(-230,-110,460,220);T(s,0,82,54);if(i===0)for(let j=0;j&lt;3;j++)ln([[-120,-72+j*34],[120-j*50,-72+j*34]],12,[&#x27;#f03a34&#x27;,&#x27;#8a5a2c&#x27;,&#x27;#3a8fe0&#x27;][j]);if(i===1)for(let j=-6;j&lt;=6;j++){const h=14+44*Math.abs(Math.sin(j*1.7+t*6));ln([[j*20,-40-h/2],[j*20,-40+h/2]],10,RED)}if(i===2)film(0,-44,.62);if(i===3){ln([[0,0],[0,-78]],20,&#x27;#12a05c&#x27;);ln([[-40,-44],[0,-84],[40,-44]],20,&#x27;#12a05c&#x27;)}}));
+  at2(960,560,back((t-wd(&#x27;b2&#x27;,&#x27;And the mist&#x27;))/.3),-.08,()=&gt;{card(-380,-90,760,180,RED);T(&#x27;The mistakes&#x27;,0,28,84,&#x27;#fff&#x27;)})},
+ async fcp(v,t,u){mat();sides(t);const d=Q.trash,k=sm((t-d)/.45);
+  if(t&lt;st(&#x27;c1b&#x27;)-.2){at2(960,420,back((u-.3)/.35),0,()=&gt;{card(-330,-270,660,500);cutapp(0,-70,1.35);T(&#x27;Final Cut Pro&#x27;,0,172,62)});at2(1230,170,back((t-wd(&#x27;c1&#x27;,&#x27;for free&#x27;))/.3),.16,()=&gt;{box(-120,-56,240,112,18,&#x27;#12a05c&#x27;,7);T(&#x27;FREE&#x27;,0,26,74,&#x27;#fff&#x27;)})}
+  else if(t&lt;st(&#x27;c1c&#x27;)-.15){const a=t-st(&#x27;c1b&#x27;);at2(960,600,back((a+.2)/.35),0,()=&gt;laptop(0,0,1.9));at2(1260,250,back((a-1.1)/.3),.1,()=&gt;{box(-200,-62,400,124,18,YEL,7);T(&#x27;first Mac&#x27;,0,24,62)})}
+  else{const a=t-st(&#x27;c1c&#x27;);if(k&lt;1||t&lt;d+.5){const x0=440,y0=150;card(400,110,1120,720);const n=Math.floor(4748*sm((a-.2)/Math.max(1,d-st(&#x27;c1c&#x27;)-1.2)));const cols=73;for(let yr=0;yr&lt;13;yr++){T(String(2013+yr),430,183+yr*48,26,INK,&#x27;left&#x27;,&#x27;Mono&#x27;);for(let w=0;w&lt;52;w++){const i=yr*365+w*7;c.fillStyle=i&lt;n?RED:&#x27;#e4dfd2&#x27;;c.fillRect(510+w*18.6,162+yr*48,15,28)}}T(&#x27;Every day for 13 years&#x27;,960,808,46);}
+   if(t&gt;=d-.2){const q=sm((t-d)/.45),bx=960,by=880;c.fillStyle=`rgba(6,40,35,${.72*cl((t-d+.2)/.3)})`;c.fillRect(0,0,W,H);sides(t);at2(bx,by-420+q*q*300,1.35*(1-.45*q),q*1.1,()=&gt;cutapp(0,0,1));at2(bx,by,1,0,()=&gt;{box(-150,-230,300,260,[10,10,30,30],&#x27;#8d99a8&#x27;,10);for(const x of[-80,0,80])ln([[x,-190],[x*.9,-10]],14,&#x27;#66707f&#x27;);const o=t&lt;d+.4?-.9*cl((t-d+.3)/.2):-.9*(1-back((t-d-.4)/.2));c.save();c.translate(-165,-236);c.rotate(o);box(0,-34,330,40,14,&#x27;#a9b3c0&#x27;,10);box(130,-58,70,26,8,&#x27;#a9b3c0&#x27;,8);c.restore()});if(t&gt;d+.7)at2(960,200,back((t-d-.7)/.3),-.03,()=&gt;T(&#x27;UNINSTALLED&#x27;,0,0,130,YEL,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK))}}},
+ async quote(v,t,u){mat();sides(t);at2(960,500,back(u/.35),0,()=&gt;{c.translate(-960,-500);T(&#x27;What they told us&#x27;,960,170,48,WHT);bubble(&quot;once you got to the point where you could edit even the base video as well as me, it didn&#x27;t make sense for me to do any of it any more.&quot;,430,230,1060,52,&#x27;#2f7bf0&#x27;,&#x27;#fff&#x27;,1)})},
+ async clock(v,t,u){mat();sides(t);const a=Q.yes,b=Q.live,k=sm((t-a-.5)/(b-a-.6)),m=44*k;at2(700,450,back(u/.35),0,()=&gt;{c.beginPath();c.arc(0,0,270,0,7);c.fillStyle=WHT;c.fill();c.lineWidth=18;c.strokeStyle=INK;c.stroke();if(k&gt;0){c.beginPath();c.moveTo(0,0);c.arc(0,0,246,-Math.PI/2,-Math.PI/2+m/60*Math.PI*2);c.fillStyle=YEL;c.fill()}for(let i=0;i&lt;12;i++){const q=i*Math.PI/6;ln([[Math.cos(q)*215,Math.sin(q)*215],[Math.cos(q)*240,Math.sin(q)*240]],12,INK)}const h=(5+m/60)*Math.PI/6-Math.PI/2,mm=m/60*Math.PI*2-Math.PI/2;ln([[0,0],[Math.cos(h)*130,Math.sin(h)*130]],22,INK);ln([[0,0],[Math.cos(mm)*200,Math.sin(mm)*200]],14,RED);c.beginPath();c.arc(0,0,18,0,7);c.fillStyle=INK;c.fill();T(`5:${String(Math.round(m)).padStart(2,&#x27;0&#x27;)} PM`,0,370,84,WHT,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK)});
+  if(t&gt;a)at2(1230,250,back((t-a)/.3),.02,()=&gt;{bubble(&quot;yes, that&#x27;s a great idea!&quot;,-260,-60,520,42,&#x27;#2f7bf0&#x27;,&#x27;#fff&#x27;,1)});if(t&gt;b){const im=await img(&#x27;clips/s_word-of-danger_155.jpg&#x27;);at2(1230,560,back((t-b)/.35),-.02,()=&gt;{card(-270,-165,540,390);c.drawImage(im,-256,-151,512,288);T(&#x27;On YouTube&#x27;,0,200,46,RED)})}},
+ async msg(v,t,u){mat();if(VERT){who(&#x27;s&#x27;,t,300,1560,1.1);who(&#x27;o&#x27;,t,800,1560,1.1);const a=wd(&#x27;z2&#x27;,&#x27;Now they&#x27;);if(t&lt;a){at2(540,620,back(u/.35),0,()=&gt;{card(-330,-250,660,500);cutapp(0,-60,1.3);T(&#x27;13 years&#x27;,0,182,76)})}else{const s=&quot;I want you to make a video telling the world how you make videos for me&quot;;bubble(typed(s,t,a,1.6)||&#x27; &#x27;,80,430,920,56,&#x27;#2f7bf0&#x27;,&#x27;#fff&#x27;,1)}return}sides(t);const q=cl((t-st(&#x27;d1&#x27;)-.6)/3.2),s=MSG.slice(0,Math.round(MSG.length*q));bubble(s||&#x27; &#x27;,420,210,1080,62,&#x27;#2f7bf0&#x27;,&#x27;#fff&#x27;,q&gt;=1);if(q&gt;=1)T(&#x27;The real message&#x27;,1440,760,38,WHT,&#x27;right&#x27;,&#x27;Bowlby&#x27;)},
+ async team(v,t,u){mat();sides(t);const P=[[960,230,&#x27;Runs the project&#x27;,.3],[660,620,&#x27;Makes the video&#x27;,0],[1260,620,&#x27;Does the upload&#x27;,0]],T0=[st(&#x27;d3&#x27;)-.1,wd(&#x27;d3&#x27;,&#x27;It gives&#x27;),wd(&#x27;d3&#x27;,&#x27;A third&#x27;)];[1,2].forEach(i=&gt;{const k=sm((t-T0[i]+.2)/.4);if(k&gt;0)ln([[960,300],[mix(960,P[i][0],k),mix(300,P[i][1]-100,k)]],12,YEL)});P.forEach(([x,y,s],i)=&gt;at2(x,y,back((t-T0[i])/.3),0,()=&gt;{card(-250,-105,500,210);at2(-165,-4,.95,0,()=&gt;{box(-56,-50,112,92,22,&#x27;#d97757&#x27;,7);for(const d of[-22,22]){c.fillStyle=INK;c.beginPath();c.roundRect(d-7,-24,14,26,6);c.fill()}ln([[-16,20],[0,26],[16,20]],6,INK)});T(&#x27;Claude&#x27;,-85,-14,56,INK,&#x27;left&#x27;);T(s,-85,42,34,&#x27;#6b5f4a&#x27;,&#x27;left&#x27;,&#x27;Inter&#x27;)}))},
+ async notes(v,t,u){mat();sides(t);const q=[[&quot;Titles show the topic, never the hosts.&quot;,&#x27;#ffe46b&#x27;,560,290,-.05],[&quot;Ohm&#x27;s voice: 60% George, 40% Fable.&quot;,&#x27;#9fe3ff&#x27;,960,250,.03],[&quot;Never put a game straight in a code. Phones won&#x27;t open it.&quot;,&#x27;#b9f0a8&#x27;,1360,300,-.03],[&quot;Nobody will be looking for them.&quot;,&#x27;#ffb8cf&#x27;,960,680,.04]];q.forEach(([s,f,x,y,r],i)=&gt;{const hi=i===3&amp;&amp;t&gt;st(&#x27;d6&#x27;),k=back((t-st(&#x27;d5&#x27;)-.6-.35*i)/.3)*(hi?1+.35*sm((t-st(&#x27;d6&#x27;))/.3):1);at2(x,hi?y-90*sm((t-st(&#x27;d6&#x27;))/.3):y,k,r,()=&gt;{c.fillStyle=&#x27;rgba(8,10,22,.36)&#x27;;c.fillRect(-178,-148,370,320);c.fillStyle=f;c.fillRect(-185,-160,370,320);c.fillStyle=&#x27;rgba(0,0,0,.06)&#x27;;c.fillRect(-185,-160,370,44);wrap(s,320,48,&#x27;Brush&#x27;).forEach((l,j)=&gt;T(l,-160,-62+j*54,48,INK,&#x27;left&#x27;,&#x27;Brush&#x27;))})})},
+ async script(v,t,u){mat();sides(t);const X=[440,545,1170,1345],i0=L.findIndex(l=&gt;l.id===&#x27;e1&#x27;);at2(960,470,back(u/.35),0,()=&gt;{c.translate(-960,-470);card(400,130,1120,690);c.fillStyle=INK;c.fillRect(403,133,1114,64);[&#x27;Who&#x27;,&#x27;Words&#x27;,&#x27;Mood&#x27;,&#x27;Wait&#x27;].forEach((s,i)=&gt;T(s,X[i],178,34,YEL,&#x27;left&#x27;));let cur=L.filter(l=&gt;l.start&lt;=t+.05).length-1;cur=Math.max(i0,Math.min(i0+6,cur));const sc=sm((t-L[cur].start+.05)/.25),top=mix(Math.max(0,cur-1-i0-2),Math.max(0,cur-i0-2),sc);c.save();c.beginPath();c.rect(403,197,1114,620);c.clip();for(let j=0;j&lt;9;j++){const l=L[i0+j];if(!l)break;const y=250+(j-top)*104;if(i0+j===cur){c.fillStyle=&#x27;#ffe98a&#x27;;c.fillRect(403,y-50,1114,100)}ln([[403,y+52],[1517,y+52]],3,&#x27;#ddd5c4&#x27;);pill(l.who===&#x27;o&#x27;?&#x27;Ohm&#x27;:&#x27;Sparky&#x27;,X[0]-22,y+10,24,l.who===&#x27;o&#x27;?&#x27;#8a5a2c&#x27;:RED,&#x27;#fff&#x27;,1);let s=l.text;while(tw(s,30,&#x27;Inter&#x27;)&gt;X[2]-X[1]-40)s=s.slice(0,-2);if(s!==l.text)s=s.trim()+&#x27;...&#x27;;T(s,X[1]+18,y+10,30,INK,&#x27;left&#x27;,&#x27;Inter&#x27;);T(l.mood,X[2],y+10,30,&#x27;#2f7bf0&#x27;,&#x27;left&#x27;,&#x27;Mono&#x27;);T(l.gap.toFixed(2)+&#x27; s&#x27;,X[3],y+10,30,INK,&#x27;left&#x27;,&#x27;Mono&#x27;)}c.restore()});
+  const e=wd(&#x27;e3&#x27;,&#x27;Happy&#x27;);if(t&gt;e-.2){const m=t&gt;st(&#x27;e6&#x27;)+.9?&#x27;happy&#x27;:t&gt;st(&#x27;e5&#x27;)-.1?&#x27;on fire&#x27;:t&gt;st(&#x27;e4&#x27;)-.1?&#x27;sad&#x27;:&#x27;happy&#x27;;at2(480,905,back((t-e+.2)/.3),0,()=&gt;{const w=pill(&#x27;Sparky is &#x27;+m,0,20,54,m===&#x27;sad&#x27;?&#x27;#4a6bd8&#x27;:m===&#x27;on fire&#x27;?&#x27;#f0641e&#x27;:&#x27;#12a05c&#x27;,&#x27;#fff&#x27;,1)})}},
+ async mix(v,t,u){mat();const oh=t&gt;st(&#x27;f7&#x27;)-.1;who(&#x27;s&#x27;,t,480,1030,1.25);who(&#x27;o&#x27;,t,1690,1046,.9);at2(1090,470,back(u/.35),0,()=&gt;{card(-330,-330,660,650);const q=t&lt;st(&#x27;f2&#x27;)?[&#x27;?&#x27;,&#x27;?&#x27;,null]:t&lt;st(&#x27;f4&#x27;)?[&#x27;Voice 1&#x27;,&#x27;&#x27;,null]:t&lt;st(&#x27;f6&#x27;)?[&#x27;Voice 1&#x27;,&#x27;Voice 2&#x27;,null]:[&#x27;60%&#x27;,&#x27;40%&#x27;,1];T(t&lt;st(&#x27;f2&#x27;)?&#x27;Kokoro&#x27;:t&gt;st(&#x27;f6&#x27;)?&#x27;Sparky&#x27;:&#x27;Mixing Sparky&#x27;,0,-250,56);[[-140,&#x27;f3&#x27;,RED,.6],[140,&#x27;f5&#x27;,&#x27;#2f7bf0&#x27;,.4]].forEach(([x,id,col,lv],i)=&gt;{const on=t&gt;=st(id)&amp;&amp;t&lt;en(id)||q[2],l=talk(&#x27;s&#x27;,t);const h=q[2]?lv*mix(1,1,1)*sm((t-st(&#x27;f6&#x27;))/.5)+(1-sm((t-st(&#x27;f6&#x27;))/.5)):(t&gt;=st(id)?1:.06);box(x-46,-190,92,360,20,&#x27;#e4dfd2&#x27;,7);const a=on&amp;&amp;l?l.o*.14:0;box(x-46,170-360*Math.min(1,h+a),92,360*Math.min(1,h+a),20,col,7);T(q[i]||&#x27;&#x27;,x,240,46)});if(q[2])at2(0,-20,back((t-st(&#x27;f6&#x27;)-.3)/.3),0,()=&gt;T(&#x27;+&#x27;,0,20,90))})},
+ async mouth(v,t,u){mat();const sp=t&gt;=st(&#x27;f9&#x27;)-.2?&#x27;s&#x27;:&#x27;o&#x27;;c.save();c.beginPath();c.roundRect(110,140,800,820,40);c.fillStyle=&#x27;rgba(8,10,22,.36)&#x27;;c.fill();c.fillStyle=sp===&#x27;s&#x27;?&#x27;#2b2350&#x27;:&#x27;#1f4c6b&#x27;;c.fill();c.lineWidth=14;c.strokeStyle=INK;c.stroke();c.clip();if(sp===&#x27;s&#x27;)who(&#x27;s&#x27;,t,510,1250,2.6);else who(&#x27;o&#x27;,t,510,1560,2.9);c.restore();
+  at2(1400,550,back((u-.1)/.35),0,()=&gt;{card(-420,-410,840,820);T(&#x27;How loud?&#x27;,-370,-320,54,INK,&#x27;left&#x27;);const l=L.find(l=&gt;t&gt;=l.start&amp;&amp;t&lt;l.end);const e=j=&gt;l&amp;&amp;j&gt;=0&amp;&amp;j&lt;l.env.length?l.env[j][0]:0,i=l?Math.floor((t-l.start)*60):0;for(let j=0;j&lt;48;j++){const k=e(i-47+j),h=Math.max(6,360*k);c.fillStyle=j===47?RED:`rgba(47,123,240,${.25+.7*j/47})`;c.fillRect(-370+j*15.4,190-h,11,h)}ln([[-375,194],[375,194]],6,INK);const o=e(i);T(&#x27;Mouth open&#x27;,-370,292,46,INK,&#x27;left&#x27;);T(Math.round(o*100)+&#x27;%&#x27;,370,300,76,RED,&#x27;right&#x27;);box(-370,330,740,34,17,&#x27;#e4dfd2&#x27;,5);if(o&gt;.03)box(-370,330,Math.max(34,740*o),34,17,RED,5);T(&#x27;60 checks every second&#x27;,370,-320,26,&#x27;#6b5f4a&#x27;,&#x27;right&#x27;,&#x27;Inter&#x27;)})},
+ async dials(v,t,u){mat();const a=Q.smile,b=Q.eyes,h=Q.hearts,end=v.end;let k1=sm((t-a)/.35),k2=sm((t-b)/.35),k3=sm((t-h)/.35);if(end){const r=st(&#x27;z4&#x27;)+1.6;k1=1-sm((t-r)/.3);k2=0;k3=0}const f=s=&gt;{s.smile=mix(s.smile,-1,k1);s.mopen*=1-k1;s.mw=mix(s.mw,.95,k1);s.cheek*=1-k1;s.eye=mix(s.eye,1.62,k2);s.pup=mix(s.pup,.62,k2);s.lid*=1-k2;s.low*=1-k2;s.browY=mix(s.browY,40,k2);s.hearts=mix(s.hearts,1,k3)};
+  const V=VERT;if(V){who(&#x27;o&#x27;,t,860,1690,.72);who(&#x27;s&#x27;,t,470,1660,1.55,f)}else{who(&#x27;o&#x27;,t,1745,1046,.78);who(&#x27;s&#x27;,t,520,1020,1.55,f)}
+  const x=V?540:1230,y=V?700:480;at2(x,y,back((u-.1)/.35),0,()=&gt;{card(-350,-330,700,V?560:680);const s=state(&#x27;s&#x27;,t);f(s);[[&#x27;Smile&#x27;,(s.smile+1)/2,s.smile,a],[&#x27;Eye size&#x27;,(s.eye-.8)/.9,s.eye,b],[&#x27;Hearts&#x27;,s.hearts,s.hearts,h]].forEach(([n,q,val,c0],i)=&gt;{const yy=-230+i*175,hot=Math.abs(t-c0-.2)&lt;.5;T(n,-300,yy,50,INK,&#x27;left&#x27;);T(val.toFixed(2),300,yy,46,hot?RED:&#x27;#6b5f4a&#x27;,&#x27;right&#x27;,&#x27;Mono&#x27;);box(-300,yy+34,600,26,13,&#x27;#e4dfd2&#x27;,5);const kx=-300+600*cl(q);if(kx&gt;-290)box(-300,yy+34,kx+300,26,13,YEL,5);c.beginPath();c.arc(kx,yy+47,hot?34:27,0,7);c.fillStyle=RED;c.fill();c.lineWidth=8;c.strokeStyle=INK;c.stroke()});if(!V)T(&#x27;and 34 more&#x27;,0,300,40,&#x27;#6b5f4a&#x27;,&#x27;center&#x27;,&#x27;Inter&#x27;)})},
+ async frames(v,t,u){mat();sides(t);const n=Math.floor(t*30),sp=(u&lt;1.6?3:30);at2(960,440,1,0,()=&gt;{for(let j=-3;j&lt;=3;j++){const fr=Math.floor(u*(u&lt;2?4:12))-j,f=(u*(u&lt;2?4:12))%1,x=(j+f*0)*0;}});
+  c.save();c.beginPath();c.rect(330,120,1260,720);c.clip();const q=u*(1.2+u*.9),i0=Math.floor(q);c.fillStyle=INK;c.fillRect(330,330,1260,330);for(let i=-1;i&lt;4;i++){const x=340+(i-(q-i0)+1)*420-420,im=await small((st(&#x27;b1&#x27;)+i0+i)%300);for(let j=0;j&lt;8;j++){c.fillStyle=&#x27;#fff&#x27;;c.beginPath();c.roundRect(x+j*52,342,30,24,5);c.roundRect(x+j*52,624,30,24,5);c.fill()}if(im)c.drawImage(im,x+4,378,404,230)}c.restore();
+  T(&#x27;Picture &#x27;+Math.round(J.dur*30*sm(u/5)).toLocaleString(&#x27;en-US&#x27;),960,260,80,WHT,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK);if(u&gt;2.2)at2(960,780,back((u-2.2)/.3),0,()=&gt;pill(`${Math.round(J.dur*30).toLocaleString(&#x27;en-US&#x27;)} pictures in this video`,0,0,48,YEL,INK))},
+ async quad(v,t,u){mat();sides(t);const A=[st(&#x27;a4&#x27;)-.5,st(&#x27;f9&#x27;)-3,st(&#x27;h5&#x27;)-.5,st(&#x27;r1&#x27;)-.2];for(let i=0;i&lt;4;i++){const x=i%2?975:405,y=i&gt;1?530:135,im=await img(`out/q/${i}/${String(Math.floor(u*30)).padStart(4,&#x27;0&#x27;)}.jpg`);at2(x+270,y+180,back((u-.15*i)/.3),0,()=&gt;{card(-280,-170,560,340);if(im)c.drawImage(im,-270,-160,540,304);c.fillStyle=&#x27;#e4dfd2&#x27;;c.fillRect(-270,146,540,16);c.fillStyle=&#x27;#12a05c&#x27;;c.fillRect(-270,146,540*cl(.12+u*.07+hash(i)*.05),16);pill(&#x27;Part &#x27;+(i+1),-196,-126,28,YEL,INK)})}},
+ async pop(v,t,u){mat();who(&#x27;s&#x27;,t,620,1010,1.3);who(&#x27;o&#x27;,t,1320,1010,1.3);const a=st(&#x27;h2&#x27;),b=st(&#x27;h3&#x27;),d=st(&#x27;h4&#x27;),h=wd(&#x27;h6&#x27;,&#x27;with a hat&#x27;);if(t&lt;a-.1&amp;&amp;u&gt;.9)at2(960,250,back((u-.9)/.3),-.03,()=&gt;T(&#x27;This is one&#x27;,0,0,120,YEL,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK));if(t&gt;=a&amp;&amp;t&lt;b)pizza(960,330,2*back((t-a)/.25),-.1);if(t&gt;=b&amp;&amp;t&lt;d)duck(950,360,1.2*back((t-b)/.25),0,t);if(t&gt;=d)duck(940,360,mix(1.2,2.15,back((t-d)/.25)),t&gt;h,t)},
+ async line(v,t,u){mat();sides(t);at2(960,470,back(u/.35),0,()=&gt;{c.translate(-960,-470);card(400,130,1120,690,&#x27;#2a2540&#x27;);const px=64,x0=840,g=st(&#x27;h8&#x27;),gr=cl((t-g-.5)/2.4)*4.6*(t&lt;en(&#x27;h9&#x27;)+.8?1:1);c.save();c.beginPath();c.roundRect(404,134,1112,682,12);c.clip();T(&#x27;This video, right now&#x27;,440,196,40,&#x27;#fff&#x27;,&#x27;left&#x27;);const X=s=&gt;x0+(s-t)*px;for(let s=Math.floor(t)-8;s&lt;t+12;s++){ln([[X(s),222],[X(s),s%5?232:244]],3,&#x27;#7d76a0&#x27;);if(s%5===0)T(`${Math.floor(s/60)}:${String(s%60).padStart(2,&#x27;0&#x27;)}`,X(s)+6,252,20,&#x27;#a59fc4&#x27;,&#x27;left&#x27;,&#x27;Mono&#x27;)}
+   const shift=(a)=&gt;a&gt;at.h8.start+.01?gr:0;[&#x27;Sparky&#x27;,&#x27;Ohm&#x27;,&#x27;Pictures&#x27;,&#x27;Sounds&#x27;].forEach((s,i)=&gt;{c.fillStyle=&#x27;rgba(255,255,255,.06)&#x27;;c.fillRect(404,278+i*132,1112,112)});for(const l of L){const e=l===at.h8?gr:0,a=X(l.start+shift(l.start)),b=X(l.end+(l.start&gt;at.h8.start+.01?gr:0)+e);if(b&lt;400||a&gt;1520)continue;const y=l.who===&#x27;o&#x27;?410:278;box(a,y+6,Math.max(8,b-a),100,10,l.who===&#x27;o&#x27;?TAN:RED,4);c.save();c.beginPath();c.rect(a,y,b-a,112);c.clip();T(l.text,a+12,y+64,24,l.who===&#x27;o&#x27;?INK:&#x27;#fff&#x27;,&#x27;left&#x27;,&#x27;Inter&#x27;);c.restore();box(X(l.start+shift(l.start))-4,674+12,22,90,6,YEL,3)}
+   for(const q of VS){const a=X(q.t0+shift(q.t0)),b=X(q.t1+shift(q.t1));if(b&lt;400||a&gt;1520)continue;box(a+2,548,b-a-4,100,10,&#x27;#31c48d&#x27;,4)}ln([[x0,218],[x0,816]],7,&#x27;#fff&#x27;);c.fillStyle=&#x27;#fff&#x27;;c.beginPath();c.moveTo(x0-18,212);c.lineTo(x0+18,212);c.lineTo(x0,240);c.fill();c.restore()});if(t&gt;st(&#x27;h9&#x27;)+.3)at2(1230,880,back((t-st(&#x27;h9&#x27;)-.3)/.3),0,()=&gt;{pill(&#x27;Everything moved over&#x27;,0,20,40,YEL,INK)})},
+ async rule(v,t,u){mat();sides(t,{noO:0});const go=t&gt;st(&#x27;h12&#x27;)+.9;at2(690,440,back((u-.2)/.3),-.02,()=&gt;{card(-240,-260,480,520);pizza(0,-60,1);T(&quot;IT&#x27;S A PIZZA&quot;,0,170,50);T(&#x27;You just said that&#x27;,0,222,28,&#x27;#6b5f4a&#x27;,&#x27;center&#x27;,&#x27;Inter&#x27;);if(u&gt;2)cross(0,-40,100,(u-2)/.35)});at2(1230,440,back((u-1.2)/.3),.02,()=&gt;{card(-240,-260,480,520);pizza(0,-60,1);ln([[150,-160],[150,60]],8,INK);ln([[130,-140],[150,-162],[170,-140]],8,INK);ln([[130,40],[150,62],[170,40]],8,INK);T(&#x27;20 cm&#x27;,0,170,64);T(&#x27;Now you know its size&#x27;,0,222,28,&#x27;#6b5f4a&#x27;,&#x27;center&#x27;,&#x27;Inter&#x27;);if(u&gt;2.6)tick(-165,-195,70)});const dx=t&gt;st(&#x27;h12&#x27;)+.9?(t-st(&#x27;h12&#x27;)-.9)*700:0;if(t&gt;st(&#x27;h11&#x27;)-.1)duck(960-dx*.8,820,.9*back((t-st(&#x27;h11&#x27;)+.1)/.3),1,t,dx?-1:1)},
+ async music(v,t,u){mat();sides(t);const m=Q.music,loop=32*J.beat,pos=(((t-m.zero)%loop)+loop)%loop/J.beat;[[&#x27;Bass&#x27;,&#x27;bass&#x27;,RED,36,56],[&#x27;Piano&#x27;,&#x27;piano&#x27;,&#x27;#2f7bf0&#x27;,56,84],[&#x27;Drums&#x27;,&#x27;drums&#x27;,&#x27;#12a05c&#x27;,-.5,2.5]].forEach(([s,k,col,lo,hi],i)=&gt;{const on=t&lt;st(&#x27;i2&#x27;)||t&gt;=m[k]&amp;&amp;t&lt;m.stop,y=130+i*240;at2(960,y+105,back((u-.1*i)/.3),0,()=&gt;{c.translate(-960,-y-105);card(400,y,1120,212,on?WHT:&#x27;#b9c4bd&#x27;);T(s,430,y+52,42,on?INK:&#x27;#7d8a83&#x27;,&#x27;left&#x27;);c.save();c.beginPath();c.rect(404,y+4,1112,204);c.clip();for(const[w,b,d,n]of J.notes){if(w!==k)continue;for(const o of[-32,0,32]){const x=900+(b+o-pos)*110;if(x&lt;380||x&gt;1520)continue;const hit=on&amp;&amp;x&lt;=900&amp;&amp;x+d*110&gt;860;const yy=y+186-(n-lo)/(hi-lo)*120;c.fillStyle=!on?&#x27;#96a39b&#x27;:hit?YEL:col;c.beginPath();c.roundRect(x,yy-9,Math.max(16,d*110),18,8);if(hit){c.lineWidth=8;c.strokeStyle=INK;c.stroke()}c.fill()}}ln([[900,y+8],[900,y+204]],5,INK);c.restore()})})},
+ async raw(v,t,u){const on=t&gt;Q.raw.t0;if(!on){mat();sides(t);at2(960,470,back((u-.2)/.35),0,()=&gt;{film(-270,-60,1.5);ln([[-40,-60],[70,-60]],16,YEL);ln([[40,-92],[74,-60],[40,-28]],16,YEL);card(140,-230,330,350);[&#x27;0:03 Hi&#x27;,&#x27;0:08 Hang on&#x27;,&#x27;0:12 Ow&#x27;,&#x27;0:14 Hi again&#x27;].forEach((s,i)=&gt;T(s,164,-165+i*74,38,INK,&#x27;left&#x27;,&#x27;Mono&#x27;))});return}
+  camera(t);const a=t-Q.raw.t0;c.fillStyle=&#x27;rgba(10,8,20,.78)&#x27;;c.beginPath();c.roundRect(1130,150,700,560,20);c.fill();T(&#x27;What Claude writes down&#x27;,1165,215,40,YEL,&#x27;left&#x27;);[[&#x27;r1&#x27;,0],[&#x27;g1&#x27;,1],[&#x27;r2&#x27;,2],[&#x27;g2&#x27;,3],[&#x27;r3&#x27;,4],[&#x27;g3&#x27;,5],[&#x27;r4&#x27;,6]].forEach(([id,i])=&gt;{const r={g1:[&#x27;r1&#x27;,&#x27;r2&#x27;],g2:[&#x27;r2&#x27;,&#x27;r3&#x27;],g3:[&#x27;r3&#x27;,&#x27;r4&#x27;]}[id];const s=r?en(r[0])+.5:st(id)+.2;if(t&lt;s)return;const q=(r?en(r[0]):st(id))-Q.raw.t0;const sec=q.toFixed(1)+&#x27; s&#x27;;T(sec,1165,285+i*62,34,&#x27;#9fe3ff&#x27;,&#x27;left&#x27;,&#x27;Mono&#x27;);T(r?&#x27;(nothing)&#x27;:at[id].text.length&gt;24?at[id].text.slice(0,23)+&#x27;...&#x27;:at[id].text,1290,285+i*62,34,r?&#x27;#8b86a3&#x27;:&#x27;#fff&#x27;,&#x27;left&#x27;,&#x27;Inter&#x27;)})},
+ async wave(v,t,u){mat();sides(t);const r=Q.raw,D=r.t1-r.t0,cutt=st(&#x27;j4&#x27;)+2.3,X=s=&gt;430+s/D*1060,keep=[r.lines[3][0]-.3,r.lines[3][1]+.3],sl=sm((t-cutt-1.6)/.6);at2(960,450,back(u/.35),0,()=&gt;{c.translate(-960,-450);card(400,180,1120,540);c.save();c.beginPath();c.rect(404,184,1112,532);c.clip();const n=r.wave.length;r.sil.forEach(([a,b],i)=&gt;{const k=sm((t-st(&#x27;j3&#x27;)-3.6-.25*i)/.3);if(k&gt;0&amp;&amp;sl&lt;1){c.fillStyle=`rgba(240,58,52,${.28*(1-sl)})`;c.fillRect(X(a),240,(X(b)-X(a))*k,420);if(k&gt;=1&amp;&amp;X(b)-X(a)&gt;60)T(&#x27;quiet&#x27;,(X(a)+X(b))/2,640,30,&#x27;#b3211b&#x27;)}});
+   for(let i=0;i&lt;n;i++){const s=i/40,kp=s&gt;keep[0]&amp;&amp;s&lt;keep[1];let al=kp?1:1-sl;if(al&lt;=0)continue;let x=X(s);if(kp&amp;&amp;sl&gt;0){const mid=(keep[0]+keep[1])/2;x=mix(x,960+(s-mid)*(1060/D)*(1+sl*1.4),sl)}const h=Math.max(5,r.wave[i]*420);c.fillStyle=kp&amp;&amp;t&gt;st(&#x27;j4&#x27;)+1.3?`rgba(18,160,92,${al})`:`rgba(27,22,38,${al})`;c.fillRect(x-1,440-h/2,sl&amp;&amp;kp?5+6*sl:3.2,h)}
+   if(t&gt;st(&#x27;j4&#x27;)-.1)r.lines.forEach(([a,b,s],i)=&gt;{const kp=i===3,al=kp?1:1-sl;if(al&lt;=0)return;c.globalAlpha=al;const x=kp?mix((X(a)+X(b))/2,960,sl):(X(a)+X(b))/2;at2(x,i%2?226:226,back((t-st(&#x27;j4&#x27;)-.12*i)/.25),0,()=&gt;T([&#x27;um...&#x27;,&#x27;Is it on?&#x27;,&#x27;Ow.&#x27;,&#x27;The good one&#x27;][i],0,0,i===3?34:30,kp?&#x27;#12a05c&#x27;:INK));c.globalAlpha=1});
+   if(t&gt;cutt&amp;&amp;sl&lt;1)[r.lines[0][0]-.1,r.lines[1][0]-.1,r.lines[2][0]-.1,keep[0],keep[1]].forEach((s,i)=&gt;{const k=cl((t-cutt-.28*i)/.12);if(k&gt;0){c.globalAlpha=1-sl;ln([[X(s),240],[X(s),240+420*k]],8,RED);c.globalAlpha=1}});c.restore();T(sl&gt;.5?`${(keep[1]-keep[0]).toFixed(1)} seconds`:`${D.toFixed(1)} seconds`,960,830,64,WHT,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK)})},
+ async cutclip(v,t,u){camera(t,1);at2(1420,330,back((t-st(&#x27;r5&#x27;)-1.1)/.3),.03,()=&gt;{pill(&#x27;Day 1&#x27;,0,-190,60,YEL,INK);robot(0,70,1.25,t)})},
+ async cmd(v,t,u){mat();sides(t);const r=Q.raw,a=(r.lines[3][0]-.3).toFixed(1),b=(r.lines[3][1]+.3).toFixed(1),s=`ffmpeg -i clip.mp4 -ss ${a} -to ${b} good.mp4`;at2(960,250,back(u/.3),0,()=&gt;{card(-560,-100,1120,190,&#x27;#17122a&#x27;);[&#x27;#ff5f57&#x27;,&#x27;#febc2e&#x27;,&#x27;#28c840&#x27;].forEach((k,i)=&gt;{c.fillStyle=k;c.beginPath();c.arc(-520+i*34,-66,10,0,7);c.fill()});T(&#x27;&gt; &#x27;+typed(s,t,st(&#x27;j6&#x27;)+.1,1.5)+(t*2%1&lt;.5?&#x27;_&#x27;:&#x27;&#x27;),-525,24,40,&#x27;#8dffc2&#x27;,&#x27;left&#x27;,&#x27;Mono&#x27;)});
+  const e=wd(&#x27;j6&#x27;,&#x27;The graphics&#x27;);if(t&gt;e-.2)at2(960,640,back((t-e+.2)/.3),0,()=&gt;{c.save();c.beginPath();c.roundRect(-400,-225,800,450,16);c.lineWidth=14;c.strokeStyle=INK;c.stroke();c.clip();c.translate(-400,-225);c.scale(800/1920,800/1920);camera(t,2);c.restore();if(t&gt;wd(&#x27;j6&#x27;,&#x27;And they stay&#x27;)){c.setLineDash([18,14]);c.lineWidth=9;c.strokeStyle=YEL;c.strokeRect(-330,-150,300,350);c.setLineDash([]);pill(&#x27;Keep clear&#x27;,-180,-176,32,YEL,INK)}at2(215,20,back((t-e-.3)/.3),0,()=&gt;robot(0,30,.62,t))})},
+ async deaf(v,t,u){mat();sides(t);const k=sm((t-wd(&#x27;k1&#x27;,&#x27;can\&#x27;t hear&#x27;)+.2)/.6);at2(960,470,back(u/.35),0,()=&gt;{card(-520,-250,1040,500);for(let i=0;i&lt;46;i++){const e=Math.abs(Math.sin(i*.9)*Math.sin(i*.31+1))*.9+.08,x=-460+i*20.4,h=e*300;if(i/46&gt;k){c.fillStyle=RED;c.fillRect(x,-h/2,12,h)}}c.save();c.beginPath();c.rect(-500,-240,960*k+20,480);c.clip();for(let r=0;r&lt;7;r++)for(let q=0;q&lt;9;q++)T((hash(r*9+q)*.9-.4).toFixed(2),-490+q*112,-170+r*62,36,&#x27;#2f7bf0&#x27;,&#x27;left&#x27;,&#x27;Mono&#x27;);c.restore()});at2(960,830,back((t-wd(&#x27;k1&#x27;,&#x27;can\&#x27;t hear&#x27;))/.3),0,()=&gt;T(&#x27;Just numbers&#x27;,0,0,80,YEL,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK))},
+ async checks(v,t,u){mat();sides(t);const C=J.chk,q=[[&#x27;Too quiet?&#x27;,&#x27;Just right&#x27;,&#x27;Is it too&#x27;],[&#x27;Longest gap&#x27;,C.gap.toFixed(1)+&#x27; seconds&#x27;,&#x27;Is there&#x27;],[&#x27;Black pictures&#x27;,&#x27;0&#x27;,&#x27;Did the&#x27;],[&#x27;Little pictures&#x27;,String(SHEET),&#x27;And it looks&#x27;]];const big=sm((t-wd(&#x27;k3&#x27;,&#x27;And it looks&#x27;))/.4);
+  q.forEach(([a,b,w],i)=&gt;at2(mix(960,660,big),215+i*165,back((t-wd(&#x27;k3&#x27;,w)+.1)/.3),0,()=&gt;{const wd2=mix(980,540,big);card(-wd2/2,-66,wd2,136);T(a,-wd2/2+28,big&gt;.5?-8:14,big&gt;.5?36:48,INK,&#x27;left&#x27;);T(b,big&gt;.5?-wd2/2+28:wd2/2-120,big&gt;.5?44:14,big&gt;.5?38:44,&#x27;#2f7bf0&#x27;,big&gt;.5?&#x27;left&#x27;:&#x27;right&#x27;,&#x27;Inter&#x27;);if(t&gt;wd(&#x27;k3&#x27;,w)+.7)tick(wd2/2-58,0,46)}));
+  if(big&gt;0){const X=960,Y=130,n=12,w=46.5*1;c.save();c.globalAlpha=big;card(X-5,Y-5,580,690,INK);c.beginPath();c.rect(X,Y,570,680);c.clip();const off=(t-wd(&#x27;k3&#x27;,&#x27;And it looks&#x27;))*130;for(let i=0;i&lt;6*40;i++){const x=X+4+(i%6)*94.5,y=Y+4+Math.floor(i/6)*56-off;if(y&lt;Y-60||y&gt;Y+690)continue;const im=await small(i*1.7);if(im)c.drawImage(im,x,y,91,51)}c.restore()}},
+ async feend(v,t,u){mat();sides(t);const e=en(&#x27;k4&#x27;)-.9;at2(960,330,back(u/.35),0,()=&gt;{T(&#x27;fiend&#x27;,0,0,190,WHT,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK);if(t&gt;e-.5)ln([[-330,-60],[-330+660*sm((t-e+.5)/.3),-60]],26,RED)});const s=typed(&#x27;feend&#x27;,t,e,.5);if(s)T(s,960,640,230,YEL,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK)},
+ async wrong(v,t,u){mat();if(v.n===0){who(&#x27;s&#x27;,t,640,1010,1.34);who(&#x27;o&#x27;,t,1290,1010,1.34);at2(960,150,back(u/.3),-.03,()=&gt;pill(&#x27;Real mistakes&#x27;,0,0,90,RED,&#x27;#fff&#x27;));return}sides(t);
+  if(v.n===1){const im=await img(&#x27;clips/watch.jpg&#x27;),k=sm((u-.9)/.6),sx=mix(190,760,k),sy=mix(95,270,k),sw=mix(1540,700,k);at2(960,470,back(u/.3),-.015,()=&gt;{card(-560,-330,1120,660);c.save();c.beginPath();c.rect(-540,-310,1080,620);c.clip();c.drawImage(im,sx,sy,sw,sw*620/1080,-540,-310,1080,620);if(k&gt;=1){c.beginPath();c.ellipse(WX,WY,120*back((u-1.5)/.3)+.1,235*back((u-1.5)/.3)+.1,0,0,7);c.lineWidth=12;c.strokeStyle=YEL;c.stroke()}c.restore();if(u&gt;1.6)at2(0,370,back((u-1.6)/.3),0,()=&gt;pill(&#x27;This used to be one piece&#x27;,0,0,46,YEL,INK))})}
+  if(v.n===2){const im=await img(&#x27;./glowdive.png&#x27;);at2(700,470,back(u/.3),-.03,()=&gt;{card(-230,-230,460,460);if(im)c.drawImage(im,im.width*.1,im.height*.1,im.width*.8,im.height*.8,-210,-210,420,420)});const b=t&gt;wd(&#x27;l3&#x27;,&#x27;Phones&#x27;);phone(1250+(b?Math.sin(t*60)*8*Math.max(0,1-(t-wd(&#x27;l3&#x27;,&#x27;Phones&#x27;))*2):0),480,1.35*back((u-.15)/.3),()=&gt;{if(b){cross(0,-50,52,(t-wd(&#x27;l3&#x27;,&#x27;Phones&#x27;))/.3);T(&#x27;No, thanks&#x27;,0,80,27)}else{c.strokeStyle=&#x27;#12a05c&#x27;;c.lineWidth=8;c.strokeRect(-70,-90,140,140);ln([[-70,-20+60*Math.sin(t*5)],[70,-20+60*Math.sin(t*5)]],6,RED)}})}
+  if(v.n===3){const b=t&gt;wd(&#x27;l4&#x27;,&#x27;Something had&#x27;);[[680,&#x27;The video&#x27;,&#x27;6629d4&#x27;,0],[1240,&#x27;The copy&#x27;,b?&#x27;81cb07&#x27;:&#x27;81cb07&#x27;,1]].forEach(([x,s,h,i])=&gt;at2(x,430,back((u-.15*i)/.3),0,()=&gt;{card(-230,-250,460,500);film(0,-90,1.25);T(s,0,90,52);T(h,0,170,60,i&amp;&amp;t&gt;wd(&#x27;l4&#x27;,&quot;they didn&#x27;t&quot;)?RED:&#x27;#2f7bf0&#x27;,&#x27;center&#x27;,&#x27;Mono&#x27;)}));if(t&gt;wd(&#x27;l4&#x27;,&quot;they didn&#x27;t&quot;))at2(960,430,back((t-wd(&#x27;l4&#x27;,&quot;they didn&#x27;t&quot;))/.25),0,()=&gt;{T(&#x27;≠&#x27;,0,40,150,YEL,&#x27;center&#x27;,&#x27;Inter&#x27;,INK)});if(b)at2(1330,300,back((t-wd(&#x27;l4&#x27;,&#x27;Something had&#x27;))/.3),.22,()=&gt;{box(-150,-42,300,84,12,YEL,6);c.beginPath();c.arc(-122,0,9,0,7);c.fillStyle=INK;c.fill();T(&#x27;from Claude&#x27;,16,12,34)})}},
+ async thumbs(v,t,u){mat();sides(t);const q=st(&#x27;m1&#x27;)+1.4;at2(960,210,back((u-.5)/.3),0,()=&gt;{card(-500,-52,1000,100,WHT,50);T(typed(&#x27;claude video editing&#x27;,t,q,1.4)+(t&lt;q+2&amp;&amp;t*3%1&lt;.5?&#x27;|&#x27;:&#x27;&#x27;),-455,16,48,INK,&#x27;left&#x27;,&#x27;Inter&#x27;);c.beginPath();c.arc(430,-10,20,0,7);c.lineWidth=9;c.strokeStyle=INK;c.stroke();ln([[445,6],[462,24]],10,INK)});const S=[&#x27;claude video editing&#x27;,&#x27;claude video editing tutorial&#x27;,&#x27;how to make youtube videos with ai&#x27;,&#x27;why i uninstalled...&#x27;];const a=st(&#x27;m1&#x27;)+5.2;if(t&lt;a&amp;&amp;t&gt;q+1.5){card(470,290,900,300);[&#x27;claude video editing skills&#x27;,&#x27;claude video editing tutorial&#x27;,&#x27;claude video animation&#x27;].forEach((s,i)=&gt;T(s,515,360+i*88,44,&#x27;#5b5470&#x27;,&#x27;left&#x27;,&#x27;Inter&#x27;))}
+  for(let i=0;i&lt;3;i++){const im=await img(`out/thumb-${&#x27;abc&#x27;[i]}.jpg`);const on=t&gt;st(&#x27;m2&#x27;)+1+i*.9&amp;&amp;t&lt;st(&#x27;m2&#x27;)+1.9+i*.9;at2([600,960,1320][i],560,back((t-a-.4*i)/.3)*(on?1.14:1),(i-1)*.02,()=&gt;{card(-172,-110,344,330);if(im)c.drawImage(im,-160,-98,320,180);T(&#x27;ABC&#x27;[i],0,180,80,on?RED:INK)})}},
+ async up(v,t,u){mat();sides(t);const s=st(&#x27;n1&#x27;),a=s+1.1,b=wd(&#x27;n1&#x27;,&#x27;sent to&#x27;),d=wd(&#x27;n1&#x27;,&#x27;and glued&#x27;),e=en(&#x27;n1&#x27;);film(620,360,1.35*back(u/.3)*(t&gt;a+.9?0:1));T(&#x27;Cloud computer&#x27;,620,560,38,WHT,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK);laptop(1290,440,1.35*back((u-.2)/.3));T(&quot;The human&#x27;s Mac&quot;,1290,560,38,WHT,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK);const done=t&gt;e-.25;
+  for(let i=0;i&lt;8;i++){const k=cl((t-a-.11*i)/.15);if(k&lt;=0||done)continue;const g=sm((t-b-.12*i)/.8),x=mix(500+(i%4)*80,1180+(i%4)*64,g),y=mix(300+Math.floor(i/4)*110,265+Math.floor(i/4)*84,g)-Math.sin(g*Math.PI)*160;at2(x,y,mix(1,.72,g),Math.sin(t*6+i)*.1*(1-g),()=&gt;{box(-34,-44,68,88,8,RED,7);T(i+1,0,18,46,&#x27;#fff&#x27;)})}if(done)film(1290,320,1.05*back((t-e+.25)/.25));
+  if(t&gt;st(&#x27;n3&#x27;)-.1)at2(960,760,back((t-st(&#x27;n3&#x27;)+.1)/.3),0,()=&gt;{card(-400,-100,800,190);T(&#x27;ba2c373a826091729f97&#x27;,-360,-26,46,INK,&#x27;left&#x27;,&#x27;Mono&#x27;);T(&#x27;ba2c373a826091729f97&#x27;.slice(0,Math.floor(20*cl((t-st(&#x27;n3&#x27;)-.3)/1.3))),-360,46,46,&#x27;#12a05c&#x27;,&#x27;left&#x27;,&#x27;Mono&#x27;);if(t&gt;st(&#x27;n3&#x27;)+1.6)tick(325,0,90)})},
+ async form(v,t,u){mat();sides(t);const s=st(&#x27;n4&#x27;);at2(600,500,back(u/.3),0,()=&gt;{pi(0,-60,1.15);T(&#x27;Raspberry Pi&#x27;,0,120,44,WHT,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK)});ln([[790,440],[850,440]],12,YEL);at2(1200,470,back((u-.3)/.3),0,()=&gt;{card(-330,-350,660,720);c.fillStyle=&#x27;#e4dfd2&#x27;;c.fillRect(-327,-347,654,60);[&#x27;#ff5f57&#x27;,&#x27;#febc2e&#x27;,&#x27;#28c840&#x27;].forEach((k,i)=&gt;{c.fillStyle=k;c.beginPath();c.arc(-296+i*32,-317,10,0,7);c.fill()});[[&#x27;Title&#x27;,&#x27;Why I Uninstalled...&#x27;],[&#x27;About&#x27;,&#x27;Every step, nothing...&#x27;],[&#x27;Captions&#x27;,&#x27;captions.srt&#x27;],[&#x27;Cover&#x27;,&#x27;thumb-a.jpg&#x27;]].forEach(([a,b],i)=&gt;{const y=-235+i*108;T(a,-290,y,28,&#x27;#6b5f4a&#x27;,&#x27;left&#x27;,&#x27;Inter&#x27;);box(-290,y+12,580,58,10,&#x27;#fff&#x27;,5);T(typed(b,t,s+2.2+i*.75,.65),-270,y+53,34,INK,&#x27;left&#x27;,&#x27;Inter&#x27;)});const p=t&gt;Q.public,z=t&gt;wd(&#x27;n6&#x27;,&#x27;The video goes&#x27;);if(z)at2(0,275,back((t-wd(&#x27;n6&#x27;,&#x27;The video goes&#x27;))/.3),0,()=&gt;{pill(p?&#x27;Public&#x27;:&#x27;Private&#x27;,0,16,52,p?&#x27;#12a05c&#x27;:&#x27;#6b6488&#x27;)})});
+  if(t&gt;wd(&#x27;n6&#x27;,&#x27;The human signs&#x27;)&amp;&amp;t&lt;wd(&#x27;n6&#x27;,&#x27;The video goes&#x27;))at2(570,745,back((t-wd(&#x27;n6&#x27;,&#x27;The human signs&#x27;))/.3),0,()=&gt;pill(&#x27;Only the human has this&#x27;,0,0,31,YEL,INK));if(t&gt;wd(&#x27;n6&#x27;,&#x27;When&#x27;)&amp;&amp;t&lt;Q.public+1)at2(570,745,back((t-wd(&#x27;n6&#x27;,&#x27;When&#x27;))/.3),0,()=&gt;pill(&#x27;Copyright: no problems&#x27;,0,0,31,&#x27;#12a05c&#x27;,&#x27;#fff&#x27;))},
+ async human(v,t,u){mat();sides(t);const im=await img(&#x27;./concept-sketches.png&#x27;);const k=s=&gt;back((t-wd(&#x27;o2&#x27;,s))/.3);at2(960,210,k(&#x27;They have&#x27;),0,()=&gt;bubble(&quot;oh wait i have an idea&quot;,-330,-70,660,54,&#x27;#2f7bf0&#x27;,&#x27;#fff&#x27;,1));at2(665,560,k(&#x27;They chose what&#x27;),-.02,()=&gt;{card(-240,-215,480,450);[[85],[465],[865]].forEach(([y],i)=&gt;{c.drawImage(im,90,y,710,345,-215,-195+i*138,284,132);T(&#x27;ABC&#x27;[i],130,-110+i*138,60,i===1?&#x27;#12a05c&#x27;:&#x27;#b9b2a2&#x27;);if(i===1)tick(195,-130+i*138,40)})});at2(1235,500,k(&#x27;They chose your&#x27;),.02,()=&gt;{card(-250,-150,500,270);&#x27;ABCD&#x27;.split(&#x27;&#x27;).forEach((s,i)=&gt;{const on=i===2;box(-215+i*112,-85,94,140,16,on?&#x27;#12a05c&#x27;:&#x27;#e4dfd2&#x27;,6);T(s,-168+i*112,10,64,on?&#x27;#fff&#x27;:INK)});T(&#x27;Voice C&#x27;,0,-102,0.1)});at2(1235,770,k(&#x27;And they say&#x27;),0,()=&gt;{box(-235,-60,215,120,20,&#x27;#12a05c&#x27;,8);T(&#x27;Yes&#x27;,-128,22,60,&#x27;#fff&#x27;);box(20,-60,215,120,20,RED,8);T(&#x27;No&#x27;,128,22,60,&#x27;#fff&#x27;)})},
+ async try(v,t,u){mat();sides(t);const q=[[&#x27;Put one&#x27;,&#x27;1&#x27;,&#x27;Put one clip in a folder&#x27;],[&#x27;Ask Claude&#x27;,&#x27;2&#x27;,&#x27;Ask what happens, and when&#x27;],[&#x27;Then ask&#x27;,&#x27;3&#x27;,&#x27;Ask for the cut&#x27;],[&#x27;Say what&#x27;,&#x27;4&#x27;,&#x27;Say what\&#x27;s wrong. Make it a rule.&#x27;]];q.forEach(([w,n,s],i)=&gt;at2(960,225+i*175,back((t-wd(&#x27;o5&#x27;,w)+.1)/.3),(i%2-.5)*.015,()=&gt;{card(-540,-68,1080,140);box(-520,-50,100,104,14,RED,6);T(n,-470,26,72,&#x27;#fff&#x27;);T(s,-385,20,i===3?44:50,INK,&#x27;left&#x27;)}))},
+ async end(v,t,u){const a=Q.words2,b=Q.room2,d=Q.code2;if(t&lt;b)mat();else if(t&lt;d)checker();else codewall(t,.3);if(t&gt;=b&amp;&amp;t&lt;b+.4){c.save();c.beginPath();c.rect(0,0,W,H*(1-sm((t-b)/.4)));c.clip();mat();c.restore()}const S=[330,1590,1.15,1010];who(&#x27;s&#x27;,t,S[0],S[3],S[2]);const z=cl((t-d)/.35);if(t&lt;d)who(&#x27;o&#x27;,t,S[1],S[3],S[2]);else coded(&#x27;o&#x27;,t,S[1],S[3],S[2],z);
+  const k=sm((t-a)/.4);if(k&lt;1){c.save();c.translate(0,-k*900);c.rotate(k*.05);at2(960,190,back((u-.2)/.35),0,()=&gt;T(&#x27;Take us apart yourself&#x27;,0,0,84,YEL,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK));at2(960,290,back((u-.6)/.35),0,()=&gt;pill(&#x27;The site is linked below&#x27;,0,0,44,WHT,INK));if(t&gt;st(&#x27;p3&#x27;))at2(960,640,back((t-st(&#x27;p3&#x27;))/.35),0,()=&gt;bubble(&#x27;What should we make next?&#x27;,-330,-90,660,50,&#x27;#2f7bf0&#x27;,&#x27;#fff&#x27;,1));c.restore()}},
+};
+const SHEET=240,WX=-10,WY=-30;
+function robot(x,y,z,t){at2(x,y,z,Math.sin(t*3)*.03,()=&gt;{ln([[0,-118],[0,-160]],10,INK);c.beginPath();c.arc(0,-166,16,0,7);c.fillStyle=RED;c.fill();c.lineWidth=7;c.strokeStyle=INK;c.stroke();box(-80,-120,160,110,22,&#x27;#9fb4c8&#x27;,9);box(-58,-96,116,52,14,INK,0);for(const d of[-28,28]){c.fillStyle=&#x27;#8dffc2&#x27;;c.beginPath();c.arc(d,-70,12,0,7);c.fill()}box(-96,0,192,130,22,&#x27;#6f8aa5&#x27;,9);for(const d of[-1,1]){ln([[d*104,30],[d*150,30+d*Math.sin(t*6)*40]],20,INK);ln([[d*104,30],[d*150,30+d*Math.sin(t*6)*40]],9,&#x27;#c9c6d6&#x27;);box(d*50-24,130,48,40,6,&#x27;#3b3550&#x27;,8)}})}
+function camera(t,clean){const X=clean===2?0:Math.sin(t*1.3)*6+Math.sin(t*3.1)*3,Y=clean===2?0:Math.cos(t*1.7)*5;c.save();c.translate(X,Y);c.scale(1.02,1.02);c.fillStyle=&#x27;#c98f5d&#x27;;c.fillRect(-40,-40,W+80,H+80);c.fillStyle=&#x27;#b97f4f&#x27;;for(let y=0;y&lt;12;y++)for(let x=0;x&lt;14;x++){c.fillRect(x*160+(y%2)*80-90,y*74-20,150,64)}c.fillStyle=&#x27;#6a4a35&#x27;;c.fillRect(-40,850,W+80,300);c.fillStyle=&#x27;#8b6246&#x27;;c.fillRect(-40,842,W+80,20);
+ box(1210,560,470,26,6,&#x27;#7a5238&#x27;,7);if(!clean||clean===2)for(const[x,h,k]of[[1250,120,&#x27;#3a8fe0&#x27;],[1310,150,&#x27;#e0a02c&#x27;],[1375,100,&#x27;#4d9a5b&#x27;]])box(x,560-h,48,h,4,k,6);R.COS.s=&#x27;designer&#x27;;const s=state(&#x27;s&#x27;,t);c.save();c.translate(clean?600:560,1030);c.scale(1.5,1.5);if(t&gt;st(&#x27;r3&#x27;)-.2&amp;&amp;t&lt;st(&#x27;r3&#x27;)+.25){c.translate(0,-10*Math.sin((t-st(&#x27;r3&#x27;))*30))}R.sparky(c,s,t,talk(&#x27;s&#x27;,t));c.restore();R.COS.s=null;c.restore();
+ if(!clean){c.strokeStyle=&#x27;rgba(255,255,255,.9)&#x27;;c.lineWidth=7;for(const[x,y,a,b]of[[60,60,1,1],[1860,60,-1,1],[60,1020,1,-1],[1860,1020,-1,-1]]){c.beginPath();c.moveTo(x+a*90,y);c.lineTo(x,y);c.lineTo(x,y+b*90);c.stroke()}if(t%1&lt;.6){c.fillStyle=RED;c.beginPath();c.arc(110,118,16,0,7);c.fill()}T(&#x27;REC&#x27;,140,134,44,&#x27;#fff&#x27;,&#x27;left&#x27;,&#x27;Mono&#x27;);const a=t-Q.raw.t0;T(`0:${String(Math.floor(a)).padStart(2,&#x27;0&#x27;)}.${Math.floor(a%1*10)}`,240,134,44,&#x27;#fff&#x27;,&#x27;left&#x27;,&#x27;Mono&#x27;)}}
+function caption(t){const l=L.find(l=&gt;t&gt;=l.start-.05&amp;&amp;t&lt;l.end+.12);if(!l||t&gt;Q.words&amp;&amp;t&lt;Q.code&amp;&amp;false)return;const G=[];let cur=[];for(const w of l.text.split(&#x27; &#x27;)){cur.push(w);if(cur.join(&#x27; &#x27;).length&gt;16||/[.,!?]$/.test(w)){G.push(cur);cur=[]}}if(cur.length)G.push(cur);const tot=G.reduce((a,g)=&gt;a+g.join(&#x27; &#x27;).length+2,0);let k=(t-l.start)/(l.end-l.start)*tot,g=G[0];for(const q of G){g=q;k-=q.join(&#x27; &#x27;).length+2;if(k&lt;0)break}const s=g.join(&#x27; &#x27;);let px=82;px=Math.min(px,px*960/tw(s,px));T(s,W/2,290,px,l.who===&#x27;o&#x27;?&#x27;#ffe7bd&#x27;:&#x27;#fff&#x27;,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK)}
+async function frame(t){let i=VS.length-1;while(i&amp;&amp;VS[i].t0&gt;t)i--;const v=VS[i],u=t-v.t0;CH=v.id[0];c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;await K[v.k](v,t,u);c.setTransform(1,0,0,1,0,0);if(v.step&amp;&amp;!(v.k===&#x27;raw&#x27;&amp;&amp;t&gt;Q.raw.t0))step(v.step,u);if(VERT)caption(t)}
+async function covers(){const save=(f)=&gt;fs.writeFileSync(f,cv.toBuffer(&#x27;image/jpeg&#x27;,93)),mk=(w,h)=&gt;{cv=createCanvas(w,h);c=cv.getContext(&#x27;2d&#x27;)};
+ const rays=(x,y,a,b)=&gt;{c.fillStyle=a;c.fillRect(0,0,1280,720);c.fillStyle=b;for(let i=0;i&lt;14;i++){const q=i/14*6.283+.1;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(q)*2000,y+Math.sin(q)*2000);c.lineTo(x+Math.cos(q+.22)*2000,y+Math.sin(q+.22)*2000);c.fill()}};
+ mk(1280,720);rays(880,330,&#x27;#2c3da3&#x27;,&#x27;#3a4cc0&#x27;);const bx=900,by=700;at2(bx-10,245,1.55,.3,()=&gt;cutapp(0,0,1));at2(bx,by-10,1.35,0,()=&gt;{box(-150,-170,300,260,[10,10,30,30],&#x27;#a9b3c0&#x27;,13);for(const x of[-80,0,80])ln([[x,-130],[x*.9,60]],18,&#x27;#717c8c&#x27;);box(-172,-196,344,44,14,&#x27;#c3ccd8&#x27;,13)});at2(bx+290,330,1,.9,()=&gt;{box(-165,-34,330,44,14,&#x27;#c3ccd8&#x27;,13);box(-35,-60,70,26,8,&#x27;#c3ccd8&#x27;,10)});T(&#x27;13&#x27;,55,390,390,YEL,&#x27;left&#x27;,&#x27;Bowlby&#x27;,INK);T(&#x27;YEARS&#x27;,55,590,158,&#x27;#fff&#x27;,&#x27;left&#x27;,&#x27;Bowlby&#x27;,INK);save(&#x27;out/thumb-a.jpg&#x27;);
+ mk(1280,720);c.fillStyle=&#x27;#ffcf33&#x27;;c.fillRect(0,0,1280,720);c.fillStyle=&#x27;#f7b90f&#x27;;for(let i=-8;i&lt;20;i++){c.beginPath();c.moveTo(i*120,0);c.lineTo(i*120+60,0);c.lineTo(i*120-360,720);c.lineTo(i*120-420,720);c.fill()}
+ {const px=74;c.fillStyle=&#x27;rgba(0,0,0,.25)&#x27;;c.beginPath();c.roundRect(52,62,800,220,70);c.fill();c.beginPath();c.moveTo(170,262);c.lineTo(120,345);c.lineTo(280,268);c.closePath();c.lineWidth=18;c.lineJoin=&#x27;round&#x27;;c.strokeStyle=INK;c.stroke();box(40,46,800,222,70,&#x27;#2f7bf0&#x27;,12);c.fillStyle=&#x27;#2f7bf0&#x27;;c.beginPath();c.moveTo(170,258);c.lineTo(120,345);c.lineTo(280,262);c.fill();T(&#x27;make me a video&#x27;,82,180,68,&#x27;#fff&#x27;,&#x27;left&#x27;,&#x27;Bowlby&#x27;)}
+ ln([[905,150],[1060,150],[1060,262]],34,INK);ln([[905,150],[1060,150],[1060,262]],16,RED);ln([[1008,218],[1060,278],[1112,218]],34,INK);ln([[1008,218],[1060,278],[1112,218]],16,RED);
+ card(640,310,590,375,INK,22);{const g=c.createLinearGradient(640,310,1230,685);g.addColorStop(0,&#x27;#7b3f92&#x27;);g.addColorStop(1,&#x27;#1f7ba6&#x27;);box(662,332,546,300,10,g,0);duck(800,520,.92,1,0,1);robot(1085,505,.9,0);c.fillStyle=&#x27;#55506a&#x27;;c.fillRect(662,650,546,12);c.fillStyle=RED;c.fillRect(662,650,330,12);c.beginPath();c.arc(992,656,13,0,7);c.fill()}
+ T(&#x27;THAT\&#x27;S IT.&#x27;,36,590,100,&#x27;#fff&#x27;,&#x27;left&#x27;,&#x27;Bowlby&#x27;,INK);save(&#x27;out/thumb-b.jpg&#x27;);
+ mk(1280,720);c.fillStyle=&#x27;#0e5f55&#x27;;c.fillRect(0,0,1280,720);c.strokeStyle=&#x27;rgba(240,255,190,.18)&#x27;;c.lineWidth=3;for(let i=0;i&lt;22;i++){c.beginPath();c.moveTo(i*64,0);c.lineTo(i*64,720);c.moveTo(0,i*64);c.lineTo(1280,i*64);c.stroke()}
+ const N=[[&#x27;1&#x27;,RED],[&#x27;2&#x27;,&#x27;#2f7bf0&#x27;],[&#x27;3&#x27;,&#x27;#12a05c&#x27;],[&#x27;4&#x27;,&#x27;#a34a73&#x27;],[&#x27;5&#x27;,&#x27;#f08a1d&#x27;],[&#x27;6&#x27;,&#x27;#5d4bb8&#x27;],[&#x27;7&#x27;,&#x27;#1f7ba6&#x27;],[&#x27;8&#x27;,RED]];N.forEach(([n,col],i)=&gt;{const x=175+(i%4)*310,y=(i&gt;3?545:330);at2(x,y,1,(i%3-1)*.035,()=&gt;{card(-132,-92,264,184,WHT,18);box(-120,-80,62,62,12,col,6);T(n,-89,-32,46,&#x27;#fff&#x27;);c.save();c.translate(26,10);[()=&gt;{for(let j=0;j&lt;4;j++)ln([[-70,-36+j*26],[[66,30,56,10][j],-36+j*26]],14,[RED,INK,&#x27;#2f7bf0&#x27;,INK][j])},()=&gt;{for(let j=-4;j&lt;=4;j++)ln([[j*18,-10-46*Math.abs(Math.cos(j*.9))],[j*18,-10+46*Math.abs(Math.cos(j*.9))]],12,&#x27;#2f7bf0&#x27;)},()=&gt;film(0,0,.68),()=&gt;duck(0,4,.52,1,0),()=&gt;{for(const d of[-34,40]){c.beginPath();c.ellipse(d-10,44,22,16,-.3,0,7);c.fillStyle=INK;c.fill();ln([[d+9,42],[d+9,-46]],11,INK)}ln([[-25,-46],[49,-46]],22,INK)},()=&gt;{tick(0,-4,92)},()=&gt;{T(&#x27;ABC&#x27;,0,24,72,INK)},()=&gt;{ln([[0,50],[0,-46]],30,INK);ln([[-46,-8],[0,-56],[46,-8]],30,INK);ln([[0,50],[0,-46]],14,RED);ln([[-46,-8],[0,-56],[46,-8]],14,RED)}][i]();c.restore()})});T(&#x27;EVERY STEP&#x27;,640,172,160,YEL,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK);save(&#x27;out/thumb-c.jpg&#x27;);mk(1080,1920);c.fillStyle=&#x27;#120f1f&#x27;;c.fillRect(0,0,1080,1920);c.font=&#x27;24px Mono&#x27;;c.textAlign=&#x27;left&#x27;;c.fillStyle=&#x27;rgba(126,205,190,.34)&#x27;;for(let y=0;y&lt;62;y++)c.fillText(ME.slice(400+y*88,488+y*88),-4,y*32+24);c.save();c.beginPath();c.moveTo(0,0);c.lineTo(620,0);c.lineTo(460,1920);c.lineTo(0,1920);c.clip();c.fillStyle=&#x27;#16806f&#x27;;c.fillRect(0,0,1080,1920);c.strokeStyle=&#x27;rgba(240,255,190,.2)&#x27;;c.lineWidth=3;for(let i=0;i&lt;32;i++){c.beginPath();c.moveTo(i*64,0);c.lineTo(i*64,1920);c.moveTo(0,i*64);c.lineTo(1080,i*64);c.stroke()}film(540,1000,3.4);c.restore();c.save();c.beginPath();c.moveTo(620,0);c.lineTo(1080,0);c.lineTo(1080,1920);c.lineTo(460,1920);c.clip();{const A=createCanvas(1080,1920),o=c;c=A.getContext(&#x27;2d&#x27;);c.font=&#x27;bold 17px Mono&#x27;;c.fillStyle=&#x27;#fff&#x27;;for(let y=0;y&lt;60;y++)c.fillText(ME.slice(3000+y*120,3120+y*120),0,680+y*12);c.globalCompositeOperation=&#x27;source-in&#x27;;const B=createCanvas(1080,1920),k=c;c=B.getContext(&#x27;2d&#x27;);film(540,1000,3.4);c=k;c.drawImage(B,0,0);c=o;c.drawImage(A,0,0);c.drawImage(A,0,0)}c.restore();ln([[620,0],[460,1920]],14,YEL);T(&#x27;NOBODY&#x27;,540,420,190,YEL,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK);T(&#x27;EDITED THIS&#x27;,540,580,122,&#x27;#fff&#x27;,&#x27;center&#x27;,&#x27;Bowlby&#x27;,INK);save(&#x27;out/short-cover.jpg&#x27;)}
+const shrink=(w,h)=&gt;{const q=createCanvas(w,h);q.getContext(&#x27;2d&#x27;).drawImage(cv,0,0,w,h);return q.toBuffer(&#x27;image/jpeg&#x27;,86)};
+(async()=&gt;{if(A1===&#x27;covers&#x27;){await covers();process.exit()}if(A1===&#x27;still&#x27;){for(const s of A3.split(&#x27;,&#x27;)){await frame(+s);fs.writeFileSync(`${A2}-${(+s).toFixed(1).padStart(6,&#x27;0&#x27;)}.jpg`,shrink(W/3,H/3))}process.exit()}
+ if(A1===&#x27;small&#x27;){fs.mkdirSync(&#x27;out/th&#x27;,{recursive:true});for(let s=+A2;s&lt;J.dur;s+=+A3){await frame(s);fs.writeFileSync(`out/th/${String(s).padStart(4,&#x27;0&#x27;)}.jpg`,shrink(480,270))}
+  const A=[st(&#x27;a4&#x27;)-.5,st(&#x27;f9&#x27;)-3,st(&#x27;h4&#x27;)-.3,st(&#x27;r1&#x27;)-.1],q=+A2;fs.mkdirSync(&#x27;out/q/&#x27;+q,{recursive:true});for(let f=0;f&lt;210;f++){await frame(A[q]+f/30);fs.writeFileSync(`out/q/${q}/${String(f).padStart(4,&#x27;0&#x27;)}.jpg`,shrink(540,304))}process.exit()}
+ const N=Math.round(J.dur*FPS),a=Math.floor(N*A1/A2),b=Math.floor(N*(+A1+1)/A2),ff=spawn(&#x27;ffmpeg&#x27;,[&#x27;-y&#x27;,&#x27;-loglevel&#x27;,&#x27;error&#x27;,&#x27;-f&#x27;,&#x27;rawvideo&#x27;,&#x27;-pix_fmt&#x27;,&#x27;rgba&#x27;,&#x27;-s&#x27;,`${W}x${H}`,&#x27;-r&#x27;,FPS,&#x27;-i&#x27;,&#x27;-&#x27;,&#x27;-c:v&#x27;,&#x27;libx264&#x27;,&#x27;-threads&#x27;,&#x27;1&#x27;,&#x27;-preset&#x27;,&#x27;faster&#x27;,&#x27;-crf&#x27;,VERT?&#x27;19&#x27;:&#x27;20&#x27;,&#x27;-pix_fmt&#x27;,&#x27;yuv420p&#x27;,A3],{stdio:[&#x27;pipe&#x27;,&#x27;inherit&#x27;,&#x27;inherit&#x27;]});
+ for(let i=a;i&lt;b;i++){await frame(i/FPS);if(!ff.stdin.write(Buffer.from(cv.data())))await new Promise(r=&gt;ff.stdin.once(&#x27;drain&#x27;,r))}ff.stdin.end();ff.on(&#x27;close&#x27;,x=&gt;process.exit(x))})();
+</pre></details><details><summary>rig.js: Sparky and Ohm themselves</summary><pre>// Sparky + Ohm character rig. Every frame is a pure function of (state, t).
+const TAU=Math.PI*2, INK=&#x27;#231b2e&#x27;;
+const cl=(x,a=0,b=1)=&gt;Math.max(a,Math.min(b,x)), mix=(a,b,k)=&gt;a+(b-a)*k;
+const mixc=(a,b,k)=&gt;a.map((v,i)=&gt;mix(v,b[i],k));
+const rgb=(c,a=1)=&gt;`rgba(${c.map(v=&gt;Math.round(cl(v,0,255))).join(&#x27;,&#x27;)},${a})`;
+const hash=n=&gt;{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+const hsv=(h,s,v)=&gt;{const f=n=&gt;{const k=(n+h*6)%6;return 255*(v-v*s*Math.max(0,Math.min(k,4-k,1)))};return[f(5),f(3),f(1)]};
+const W=[255,255,255],K=[25,16,34];
+
+// ---------- moods ----------
+const SBASE={col:[240,40,44],glow:.55,blink:0,hz:2,rainbow:0,flick:0,soot:0,shake:0,bounce:4,bhz:1.1,eye:1,pup:1,px:0,py:0,lid:0,low:0,browY:0,browA:.1,browD:0,smile:.8,mw:1,mopen:0,lean:0,sq:0,lx:-170,ly:-190,rx:170,ry:-190,hl:&#x27;open&#x27;,hr:&#x27;open&#x27;,hearts:0,sparks:0,smoke:0,cheek:0,cross:0,tear:0,rays:0};
+const S={
+ neutral:{},
+ happy:{col:[255,70,40],glow:.8,browY:8,smile:1,mopen:.35,ly:-230,ry:-310,lx:-165,rx:165,low:.25,cheek:.7,bounce:9,bhz:1.6},
+ excited:{col:[255,60,60],glow:1.05,rainbow:1,blink:.3,hz:2.4,eye:1.18,pup:1.15,browY:18,smile:1,mopen:.8,mw:1.15,lx:-165,ly:-400,rx:165,ry:-400,bounce:34,bhz:2.2,sparks:1,cheek:.5},
+ idea:{col:[255,206,70],glow:1.35,eye:1.2,pup:.85,browY:22,smile:.9,mopen:.45,rx:120,ry:-440,hr:&#x27;point&#x27;,lx:-150,ly:-180,hl:&#x27;fist&#x27;,rays:1,px:.3,py:-.5,bounce:6},
+ sad:{col:[62,82,190],glow:.12,flick:.8,eye:.95,pup:1.25,py:.55,lid:.32,browY:4,browA:-.5,smile:-.9,mw:.7,lx:-125,ly:-110,rx:125,ry:-110,hl:&#x27;fist&#x27;,hr:&#x27;fist&#x27;,sq:.07,bounce:1.5,bhz:.5,tear:1},
+ angry:{col:[255,96,40],glow:1.4,shake:3,eye:1,pup:.7,lid:.2,browY:-10,browA:.75,smile:-.9,mopen:.5,mw:1.1,lx:-160,ly:-150,rx:160,ry:-150,hl:&#x27;fist&#x27;,hr:&#x27;fist&#x27;,smoke:1,lean:.05,sq:-.03,bounce:2,bhz:3},
+ burnt:{col:[92,72,82],glow:0,flick:.4,soot:1,eye:1.1,pup:.45,lid:.05,browY:10,browA:-.3,smile:-.2,mw:.5,lx:-130,ly:-115,rx:130,ry:-115,smoke:.8,bounce:0},
+ love:{col:[255,92,170],glow:.95,eye:1.1,pup:1.45,browY:14,browA:-.15,smile:1,mopen:.25,lx:-60,ly:-205,rx:60,ry:-205,hl:&#x27;fist&#x27;,hr:&#x27;fist&#x27;,cheek:1,hearts:1,low:.2,bounce:7,bhz:1.2,lean:.06},
+ scared:{col:[206,232,120],glow:.35,shake:4,eye:1.3,pup:.38,browY:20,browA:-.5,smile:-.5,mopen:.35,mw:.8,lx:-85,ly:-190,rx:85,ry:-190,hl:&#x27;fist&#x27;,hr:&#x27;fist&#x27;,sq:.05,bounce:0},
+};
+const OBASE={heat:0,frost:0,wiggle:0,shake:0,bounce:2,bhz:.6,eye:1,mag:1,pup:1,px:0,py:0,lid:.42,low:0,browL:-.12,browR:.2,browYL:0,browYR:7,smile:-.35,mw:.7,mopen:0,lean:0,sq:0,lx:-150,ly:-150,rx:150,ry:-150,hl:&#x27;fist&#x27;,hr:&#x27;fist&#x27;,hair:0,glint:0,smoke:0,shine:0,ohms:0,cheek:0,sweat:0,snow:0,gtilt:0};
+const O={
+ neutral:{lx:34,ly:-215,rx:-34,ry:-200},
+ smug:{lid:.52,browYR:16,browR:.3,smile:.45,glint:1,shine:.4,rx:92,ry:-318,hr:&#x27;point&#x27;,lx:-125,ly:-190,lean:-.03,py:.1},
+ disagree:{lid:.45,browL:.35,browR:.35,browYL:-5,browYR:-5,smile:-.8,ohms:7,rx:150,ry:-360,hr:&#x27;point&#x27;,lx:-125,ly:-190,lean:.03},
+ happy:{wiggle:1,lid:.3,low:.2,browL:-.1,browR:-.1,browYL:9,browYR:9,smile:.6,mw:.55,cheek:.8,shine:1,px:.8,py:-.35,lx:-105,ly:-140,rx:105,ry:-140},
+ angry:{heat:1,shake:2,smoke:1,lid:.28,browL:.6,browR:.6,browYL:-8,browYR:-8,smile:-.5,mw:.85,pup:.8,lx:-135,ly:-140,rx:135,ry:-140,hair:.5},
+ sad:{frost:1,snow:1,lid:.5,browL:-.5,browR:-.5,browYL:2,browYR:2,smile:-.9,mw:.6,py:.6,pup:1.15,lx:-112,ly:-105,rx:112,ry:-105,sq:.04,hair:-1,bounce:1,bhz:.4},
+ amazed:{mag:1.45,lid:0,eye:1.12,pup:1.1,browL:-.15,browR:-.15,browYL:24,browYR:24,smile:.1,mw:.4,mopen:.6,hair:1,rx:142,ry:-330,hr:&#x27;open&#x27;,lx:-125,ly:-190,shine:.5},
+ worried:{lid:.1,pup:.6,browL:-.45,browR:-.45,browYL:12,browYR:12,smile:-.55,mw:.75,sweat:1,ohms:3,lx:-50,ly:-225,rx:50,ry:-225,hair:.4,shake:.8,gtilt:.06},
+};
+// colour code: brown black gold gold = 1 ohm. Every step below is a real resistor code.
+const C={bk:[34,30,38],br:[122,66,28],rd:[206,44,40],or:[238,124,30],ye:[244,206,50],gn:[52,150,76],bl:[46,98,200],gd:[222,172,44],vi:[132,70,190]};
+const BANDS=[[[&#x27;br&#x27;,&#x27;bk&#x27;,&#x27;gd&#x27;],&#x27;1 Ω&#x27;],[[&#x27;br&#x27;,&#x27;bk&#x27;,&#x27;bk&#x27;],&#x27;10 Ω&#x27;],[[&#x27;br&#x27;,&#x27;bk&#x27;,&#x27;br&#x27;],&#x27;100 Ω&#x27;],[[&#x27;br&#x27;,&#x27;bk&#x27;,&#x27;rd&#x27;],&#x27;1 kΩ&#x27;],[[&#x27;br&#x27;,&#x27;bk&#x27;,&#x27;or&#x27;],&#x27;10 kΩ&#x27;],[[&#x27;br&#x27;,&#x27;bk&#x27;,&#x27;ye&#x27;],&#x27;100 kΩ&#x27;],[[&#x27;br&#x27;,&#x27;bk&#x27;,&#x27;gn&#x27;],&#x27;1 MΩ&#x27;],[[&#x27;br&#x27;,&#x27;bk&#x27;,&#x27;bl&#x27;],&#x27;10 MΩ&#x27;],[[&#x27;ye&#x27;,&#x27;vi&#x27;,&#x27;br&#x27;],&#x27;470 Ω&#x27;]];
+
+const easeBack=k=&gt;{k=cl(k);const c=1.4;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
+function blend(a,b,k,dt){const o={};const e=easeBack(k),l=cl(k*1.3);
+ for(const n in a){const x=a[n],y=b[n];
+  o[n]=Array.isArray(x)?mixc(x,y,l):typeof x===&#x27;number&#x27;?(n===&#x27;ohms&#x27;?mix(x,y,cl(dt/1.3)):/x|y|l|r|q|lean|brow|smile|eye|mag/.test(n)&amp;&amp;!/col|blur|hearts|soot|rainbow|smoke/.test(n)?mix(x,y,e):mix(x,y,l)):(k&gt;.35?y:x);}
+ return o}
+// track: [[time, mood, overrides, blendSeconds]]
+function stateAt(who,track,t){const T=who===&#x27;s&#x27;?S:O,B=who===&#x27;s&#x27;?SBASE:OBASE;
+ let cur=null;for(let i=0;i&lt;track.length;i++){const[t0,m,ov={},d=.32]=track[i];if(t&lt;t0&amp;&amp;i&gt;0)break;const n={...B,...T[m],...ov};
+  cur=cur?blend(cur,n,(t-t0)/d,t-t0):n;}
+ return cur}
+
+// ---------- primitives ----------
+function line(c,pts,w,s){c.beginPath();c.moveTo(...pts[0]);for(let i=1;i&lt;pts.length;i++)c.lineTo(...pts[i]);c.lineWidth=w;c.strokeStyle=s;c.lineCap=c.lineJoin=&#x27;round&#x27;;c.stroke()}
+function wire(c,path){c.lineCap=c.lineJoin=&#x27;round&#x27;;for(const[w,s,dx,dy]of[[21,INK,0,0],[13,&#x27;#8d99a8&#x27;,0,0],[4,&#x27;#e4ebf2&#x27;,-2,-2]]){c.save();c.translate(dx,dy);c.beginPath();path(c);c.lineWidth=w;c.strokeStyle=s;c.stroke();c.restore()}}
+function arm(c,sx,sy,hx,hy,side,L=175){const dx=hx-sx,dy=hy-sy,d=Math.hypot(dx,dy)||1,h=Math.sqrt(Math.max(0,L*L-d*d))*.62;
+ let nx=-dy/d,ny=dx/d;if(nx*side&lt;0||(Math.abs(nx)&lt;.15&amp;&amp;ny&lt;0)){nx=-nx;ny=-ny}
+ let ex=(sx+hx)/2+nx*h*1.25,ey=(sy+hy)/2+ny*h*1.25;
+ const f=cl((sx*side-hx*side)/70);if(f&gt;0){ex=mix(ex,sx+side*78,f);ey=mix(ey,Math.max(sy,hy)+34,f)}
+ wire(c,c=&gt;{c.moveTo(sx,sy);c.quadraticCurveTo(ex,ey,hx,hy)});return Math.atan2(hy-ey,hx-ex)}
+function hand(c,x,y,a,type,side){c.save();c.translate(x,y);c.rotate(a);const fill=&#x27;#fff4dc&#x27;;
+ const shape=(g)=&gt;{ // finger strokes under palm
+  const f=(x0,y0,x1,y1,w)=&gt;{line(c,[[x0,y0],[x1,y1]],w+(g?9:0),g?INK:fill)};
+  if(type===&#x27;open&#x27;){f(8,-10,31,-17,11);f(10,0,36,-1,11);f(8,10,31,15,11);f(-2,-14*side,9,-29*side,11)}
+  else if(type===&#x27;point&#x27;){f(8,-9*side,45,-12*side,12);f(-3,-10*side,2,-29*side,11)}
+  else f(2,-12*side,13,-15*side,11);
+  c.beginPath();c.arc(3,0,g?24:19.5,0,TAU);c.fillStyle=g?INK:fill;c.fill()};
+ shape(1);shape(0);
+ c.beginPath();c.arc(3,0,15,.5,2.2);c.lineWidth=4;c.strokeStyle=&#x27;rgba(214,170,120,.55)&#x27;;c.stroke();
+ if(type!==&#x27;open&#x27;){for(const q of[-6,2])line(c,[[13,q],[19,q]],2.5,&#x27;rgba(35,27,46,.5)&#x27;)}
+ c.restore()}
+function eye(c,x,y,r,s,skin,o={}){const ry=r*s.eye*(o.blink??1);c.save();c.translate(x,y);
+ if(ry&lt;r*.14){c.restore();line(c,[[x-r*.9,y+2],[x,y+6],[x+r*.9,y+2]],6,INK);return}
+ c.beginPath();c.ellipse(0,0,r*(.9+.1*s.eye),ry,0,0,TAU);c.save();c.clip();
+ const g=c.createLinearGradient(0,-ry,0,ry);g.addColorStop(0,&#x27;#dfe3f2&#x27;);g.addColorStop(.35,&#x27;#fff&#x27;);c.fillStyle=g;c.fillRect(-60,-60,120,120);
+ const px=s.px*r*.42,py=s.py*r*.38,pr=r*.5*s.pup;
+ c.beginPath();c.arc(px,py,pr,0,TAU);c.fillStyle=INK;c.fill();
+ c.beginPath();c.arc(px,py+pr*.25,pr*.62,0,TAU);c.fillStyle=o.iris||&#x27;#5a3f86&#x27;;c.globalAlpha=.55;c.fill();c.globalAlpha=1;
+ c.fillStyle=&#x27;#fff&#x27;;c.beginPath();c.arc(px+pr*.36,py-pr*.38,pr*.34,0,TAU);c.fill();c.beginPath();c.arc(px-pr*.38,py+pr*.4,pr*.15,0,TAU);c.fill();
+ if(s.lid&gt;0){const ly=-ry+2*ry*s.lid;c.beginPath();c.rect(-60,-80,120,80+ly);c.fillStyle=skin;c.fill();line(c,[[-60,ly],[60,ly]],5,INK)}
+ if(s.low&gt;0){c.beginPath();c.ellipse(0,ry*(2-s.low*1.4),r*1.5,ry,0,0,TAU);c.fillStyle=skin;c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke()}
+ c.restore();if(o.lw===0){c.restore();return}c.beginPath();c.ellipse(0,0,r*(.9+.1*s.eye),ry,0,0,TAU);c.lineWidth=o.lw??5.5;c.strokeStyle=INK;c.stroke();c.restore()}
+function brow(c,x,y,len,a,side,w=11){c.save();c.translate(x,y);c.rotate(a*side*.62);c.beginPath();c.moveTo(-len,3);c.quadraticCurveTo(0,-10,len,3);c.lineWidth=w;c.lineCap=&#x27;round&#x27;;c.strokeStyle=INK;c.stroke();c.restore()}
+function mouth(c,x,y,w,s,talk){const open=cl(Math.max(s.mopen*(talk?.35:1),0)+(talk?talk.o:0),0,1.15),W=w*s.mw*(talk?1+.18*(talk.w-.5):1),k=s.smile;c.save();c.translate(x,y);
+ const cy=-k*w*.2,top=k*w*.34;
+ if(open&lt;.07){c.beginPath();c.moveTo(-W,cy);c.quadraticCurveTo(0,cy+k*w*.75,W,cy);c.lineWidth=7;c.lineCap=&#x27;round&#x27;;c.strokeStyle=INK;c.stroke();c.restore();return}
+ const bot=Math.max(top+6,top*.5)+open*w*1.75;
+ const lips=()=&gt;{c.beginPath();c.moveTo(-W,cy);c.quadraticCurveTo(0,cy+top,W,cy);c.bezierCurveTo(W*1.02,cy+bot*.62,W*.5,cy+bot*.86,0,cy+bot*.86);c.bezierCurveTo(-W*.5,cy+bot*.86,-W*1.02,cy+bot*.62,-W,cy);c.closePath();};lips();
+ c.save();c.clip();c.fillStyle=&#x27;#5b1030&#x27;;c.fillRect(-90,-90,180,220);
+ c.beginPath();c.ellipse(0,cy+bot*.92,W*.62,Math.max(1,bot*.36),0,0,TAU);c.fillStyle=&#x27;#f0687c&#x27;;c.fill();
+ c.beginPath();c.moveTo(-W,cy-6);c.quadraticCurveTo(0,cy+top-3,W,cy-6);c.lineTo(W,cy+3+open*5);c.quadraticCurveTo(0,cy+top+8+open*7,-W,cy+3+open*5);c.fillStyle=&#x27;#fff&#x27;;c.fill();
+ c.restore();lips();c.lineWidth=6.5;c.lineJoin=&#x27;round&#x27;;c.strokeStyle=INK;c.stroke();c.restore()}
+function glowAt(c,x,y,r,col,a){if(a&lt;=.003)return;c.save();c.globalCompositeOperation=&#x27;lighter&#x27;;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgb(col,a));g.addColorStop(.35,rgb(col,a*.42));g.addColorStop(.7,rgb(col,a*.1));g.addColorStop(1,rgb(col,0));c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore()}
+function smoke(c,x,y,t,amt,col=[205,205,220],seed=0){if(amt&lt;.03)return;const rate=7,life=1.9,n0=Math.floor(t*rate);for(let i=n0-Math.ceil(life*rate);i&lt;=n0;i++){const age=t-i/rate;if(age&lt;0||age&gt;life)continue;const k=age/life,r=9+38*k,px=x+(hash(i+seed)-.5)*26+Math.sin(age*3+i)*10*k,py=y-150*Math.pow(k,.85);
+  const g=c.createRadialGradient(px,py,0,px,py,r);const a=amt*.6*Math.sin(Math.PI*Math.min(1,k*1.05+.05));g.addColorStop(0,rgb(col,a));g.addColorStop(.6,rgb(col,a*.55));g.addColorStop(1,rgb(col,0));c.fillStyle=g;c.fillRect(px-r,py-r,2*r,2*r)}}
+function bolt(c,x,y,s,a,al){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);c.globalAlpha=al;c.beginPath();c.moveTo(5,-20);c.lineTo(-10,3);c.lineTo(-1,3);c.lineTo(-6,20);c.lineTo(11,-5);c.lineTo(1,-5);c.closePath();c.lineWidth=7;c.lineJoin=&#x27;round&#x27;;c.strokeStyle=INK;c.stroke();c.fillStyle=&#x27;#ffe14d&#x27;;c.fill();c.restore()}
+function heart(c,x,y,s,al){c.save();c.translate(x,y);c.scale(s,s);c.globalAlpha=al;c.beginPath();c.moveTo(0,14);c.bezierCurveTo(-26,-4,-14,-24,0,-10);c.bezierCurveTo(14,-24,26,-4,0,14);c.lineWidth=6;c.strokeStyle=INK;c.stroke();c.fillStyle=&#x27;#ff6bb0&#x27;;c.fill();c.restore()}
+const blinkAt=(t,seed)=&gt;{const p=3.1+seed*.7,k=((t+seed*1.7)%p);return k&lt;.14?Math.abs(k-.07)/.07:1};
+function shadow(c,w,al=.45){c.save();c.scale(1,.16);const g=c.createRadialGradient(0,0,0,0,0,w);g.addColorStop(0,`rgba(0,0,0,${al})`);g.addColorStop(.6,`rgba(0,0,0,${al*.7})`);g.addColorStop(1,&#x27;rgba(0,0,0,0)&#x27;);c.fillStyle=g;c.fillRect(-w,-w,2*w,2*w);c.restore()}
+
+// effective light, also used by the scene to light the room and Ohm
+function sparkyLight(s,t){let col=s.col,g=s.glow;
+ if(s.rainbow&gt;0)col=mixc(col,hsv((t*.55)%1,.78,1),s.rainbow);
+ if(s.blink&gt;0)g*=1-s.blink+s.blink*(.5+.5*Math.sin(t*TAU*s.hz))*1.6;
+ if(s.flick&gt;0){const q=Math.floor(t*11);g*=1-s.flick*(hash(q)&gt;.62?.85:.15*hash(q+9))}
+ return{col,g:Math.max(0,g)}}
+
+// ---------- SPARKY: red LED. origin = feet ----------
+function sparky(c,s,t,talk){const L=sparkyLight(s,t),{col,g}=L;
+ const hop=Math.abs(Math.sin(t*Math.PI*s.bhz))*s.bounce,sh=s.shake?(hash(Math.floor(t*30))-.5)*2*s.shake:0;
+ const sq=s.sq+(s.bounce&gt;12?(1-hop/s.bounce)*.06:0)+Math.sin(t*2.2)*.006;
+ c.save();shadow(c,150-hop*.8,.5);
+ if(!COS.flat)glowAt(c,0,-280,560,col,.42*g);
+ c.translate(sh,-hop);
+ // legs: long anode leg has the knee, short cathode leg is straight (true of a real LED)
+ const wob=hop*.25;
+ wire(c,c=&gt;{c.moveTo(-42,-135);c.lineTo(-42,-10);c.lineTo(-74,-10)});
+ wire(c,c=&gt;{c.moveTo(42,-135);c.lineTo(42,-92);c.lineTo(66+wob,-58);c.lineTo(48,-10);c.lineTo(80,-10)});
+ c.save();c.translate(0,-120);c.rotate(s.lean+Math.sin(t*1.7)*.012);c.scale(1+sq*.7,1-sq);
+ const ax=99,ay=-62,al=arm(c,-ax,ay,s.lx,s.ly+120,-1),ar0=()=&gt;arm(c,ax,ay,s.rx,s.ry+120,1);
+ const front=Math.abs(s.lx)&lt;100;let ar;if(!front)ar=ar0();
+ // dome
+ const base=mixc(col,K,cl(.42-.42*g)),hot=mixc(base,W,cl(g*.34)),dark=mixc(base,K,.42);
+ const dome=()=&gt;{c.beginPath();c.moveTo(-100,-36);c.lineTo(-100,-190);c.bezierCurveTo(-100,-322,100,-322,100,-190);c.lineTo(100,-36);c.closePath()};
+ dome();c.lineWidth=15;c.lineJoin=&#x27;round&#x27;;c.strokeStyle=INK;c.stroke();
+ const G=c.createRadialGradient(-10,-165,10,0,-160,175);G.addColorStop(0,rgb(hot));G.addColorStop(.55,rgb(base));G.addColorStop(1,rgb(dark));c.fillStyle=G;c.fill();
+ c.save();dome();c.clip();
+ // lead frame showing through the plastic
+ c.globalAlpha=.2;c.fillStyle=rgb(mixc(base,K,.75));
+ c.beginPath();c.moveTo(-62,-30);c.lineTo(-62,-84);c.lineTo(-74,-112);c.lineTo(4,-112);c.lineTo(-22,-84);c.lineTo(-22,-30);c.fill();c.beginPath();c.moveTo(34,-30);c.lineTo(34,-112);c.lineTo(62,-100);c.lineTo(54,-30);c.fill();c.globalAlpha=1;
+ // rim light + sheen
+ c.beginPath();c.moveTo(80,-46);c.lineTo(80,-190);c.quadraticCurveTo(78,-262,30,-280);c.lineWidth=10;c.lineCap=&#x27;round&#x27;;c.strokeStyle=rgb(mixc(base,W,.35),.45);c.stroke();
+ c.beginPath();c.moveTo(-76,-205);c.quadraticCurveTo(-68,-262,-24,-277);c.lineWidth=17;c.strokeStyle=`rgba(255,255,255,${.72-.3*s.soot})`;c.stroke();
+ c.beginPath();c.arc(-78,-176,8,0,TAU);c.fillStyle=`rgba(255,255,255,${.65-.3*s.soot})`;c.fill();
+ if(s.soot&gt;0){for(let i=0;i&lt;9;i++){const x=(hash(i+3)-.5)*180,y=-50-hash(i+20)*230,r=16+hash(i+40)*26;const q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(18,12,20,${.62*s.soot})`);q.addColorStop(1,&#x27;rgba(18,12,20,0)&#x27;);c.fillStyle=q;c.fillRect(x-r,y-r,2*r,2*r)}}
+ c.restore();
+ // rim (flat on the cathode side, like the real part)
+ const rim=()=&gt;{c.beginPath();c.roundRect(-112,-40,240,46,[8,16,16,8])};rim();c.lineWidth=15;c.strokeStyle=INK;c.stroke();const R=c.createLinearGradient(0,-40,0,6);R.addColorStop(0,rgb(mixc(base,W,.18)));R.addColorStop(.45,rgb(mixc(base,K,.12)));R.addColorStop(1,rgb(mixc(base,K,.45)));c.fillStyle=R;c.fill();
+ line(c,[[-98,-28],[108,-28]],5,rgb(mixc(base,W,.55),.6));
+ // face
+ const skin=rgb(mixc(base,K,.16)),b=blinkAt(t,.3);
+ if(s.cheek&gt;0){for(const x of[-68,68]){c.beginPath();c.ellipse(x,-122,17,10,0,0,TAU);c.fillStyle=`rgba(255,190,200,${.5*s.cheek})`;c.fill()}}
+ eye(c,-38,-178,34,s,skin,{blink:b,iris:&#x27;#8a3b1d&#x27;});eye(c,38,-180,30,s,skin,{blink:b,iris:&#x27;#8a3b1d&#x27;});
+ brow(c,-40,-226-s.browY,27,s.browA,1);brow(c,40,-226-s.browY,25,s.browA,-1);
+ mouth(c,0,-112,42,s,talk);
+ if(s.tear&gt;.05){const k=(t*.55)%1;c.save();c.globalAlpha=s.tear*(1-k*k);c.beginPath();const tx=-56,ty=-142+k*92;c.moveTo(tx,ty-15);c.quadraticCurveTo(tx+13,ty+4,tx,ty+9);c.quadraticCurveTo(tx-13,ty+4,tx,ty-15);c.fillStyle=&#x27;#8fd4ff&#x27;;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();c.restore()}
+ glowAt(c,0,-165,190,mixc(col,W,.45),.36*cl(g-.35,0,1.2));
+ if(COS.s)wear[COS.s](c,t);
+ if(front)ar=ar0();
+ if(COS.pad){c.save();c.translate((s.lx+s.rx)/2,(s.ly+s.ry)/2+120);c.rotate(Math.sin(t*9)*.05);blob(c,c=&gt;{c.moveTo(-46,-22);c.quadraticCurveTo(0,-30,46,-22);c.bezierCurveTo(78,-20,84,34,62,36);c.bezierCurveTo(46,38,40,14,26,12);c.lineTo(-26,12);c.bezierCurveTo(-40,14,-46,38,-62,36);c.bezierCurveTo(-84,34,-78,-20,-46,-22)},&#x27;#f3eefb&#x27;,10);line(c,[[-34,-13],[-34,3]],7,INK);line(c,[[-42,-5],[-26,-5]],7,INK);for(const[x,y,k]of[[28,-10,&#x27;#ee4d5a&#x27;],[40,-2,&#x27;#3a8fe0&#x27;],[28,4,&#x27;#ffce3a&#x27;]]){c.beginPath();c.arc(x,y,5,0,7);c.fillStyle=k;c.fill()}c.restore()}
+ hand(c,s.lx,s.ly+120,al,s.hl,-1);hand(c,s.rx,s.ry+120,ar,s.hr,1);
+ if(s.soot&gt;.3)smoke(c,10,-300,t,s.smoke,[120,116,130]);else smoke(c,0,-300,t,s.smoke*.8,[235,225,225]);
+ c.restore();
+ if(s.rays&gt;.05){for(let i=0;i&lt;9;i++){const a=-Math.PI+i*Math.PI/8,r=235+10*Math.sin(t*6),q=s.rays*30;if(i===6)continue;line(c,[[Math.cos(a)*r,-300+Math.sin(a)*r],[Math.cos(a)*(r+q),-300+Math.sin(a)*(r+q)]],11,rgb([255,220,90],s.rays))}}
+ if(s.sparks&gt;.05)for(let i=0;i&lt;5;i++){const k=(t*1.3+i*.21)%1,a=-Math.PI*(.12+.76*hash(i*7+Math.floor(t*1.3+i*.21))),r=190+110*k;bolt(c,Math.cos(a)*r,-260+Math.sin(a)*r,1.15,a+1.6,s.sparks*Math.sin(Math.PI*k))}
+ if(s.hearts&gt;.05)for(let i=0;i&lt;4;i++){const k=(t*.6+i*.25)%1;heart(c,(i-1.5)*62+Math.sin(t*3+i*2)*12,-400-120*k,.8+.6*k,s.hearts*Math.sin(Math.PI*k))}
+ c.restore();return L}
+
+// ---------- OHM: one-ohm resistor. origin = feet ----------
+function ohm(c,s,t,talk,light,font){
+ const hop=Math.abs(Math.sin(t*Math.PI*s.bhz))*s.bounce,sh=(s.shake?(hash(Math.floor(t*30)+5)-.5)*2*s.shake:0),wg=s.wiggle*Math.sin(t*TAU*2.6);
+ c.save();shadow(c,140,.5);if(s.heat&gt;0&amp;&amp;!COS.flat)glowAt(c,0,-290,430,[255,84,20],.5*s.heat*(.9+.1*Math.sin(t*9)));if(s.frost&gt;0&amp;&amp;!COS.flat)glowAt(c,0,-290,360,[90,170,255],.2*s.frost);
+ c.translate(sh,-hop);
+ for(const d of[-1,1])wire(c,c=&gt;{const kx=d*38+wg*26+d*Math.abs(wg)*8;c.moveTo(d*36,-120);c.quadraticCurveTo(kx+wg*12,-62,d*38-wg*6,-10-(wg*d&gt;0?wg*d*14:0));c.lineTo(d*72-wg*6,-10-(wg*d&gt;0?wg*d*22:0))});
+ c.save();c.translate(0,-108);c.rotate(s.lean-wg*.035+Math.sin(t*1.1)*.006);c.scale(1+s.sq*.7,1-s.sq+Math.sin(t*1.8)*.004);
+ // top lead = one stubborn hair
+ const h=s.hair,hw=Math.sin(t*3)*2;wire(c,c=&gt;{c.moveTo(0,-385);if(h&gt;=0){c.quadraticCurveTo(0,-412-22*h,mix(20,2,h)+hw,mix(-414,-440,h));c.quadraticCurveTo(mix(38,4,h)+hw,mix(-414,-452,h),mix(38,3,h)+hw,mix(-396,-462,h))}else{c.quadraticCurveTo(4,-406,28,-402);c.quadraticCurveTo(56,-396,58+hw,-370)}});
+ const ax=78,ay=-185,al=arm(c,-ax,ay,s.lx,s.ly+108,-1,200),front=Math.abs(s.rx)&lt;100;let ar;const ar0=()=&gt;arm(c,ax,ay,s.rx,s.ry+108,1,200);if(!front)ar=ar0();
+ let skin=[233,198,140];skin=mixc(skin,[255,92,36],s.heat*.72);skin=mixc(skin,[150,196,232],s.frost*.55);
+ const body=()=&gt;{c.beginPath();c.moveTo(-66,-392);c.lineTo(66,-392);c.bezierCurveTo(108,-392,108,-318,90,-286);c.bezierCurveTo(80,-262,80,-126,90,-104);c.bezierCurveTo(108,-72,108,0,66,0);c.lineTo(-66,0);c.bezierCurveTo(-108,0,-108,-72,-90,-104);c.bezierCurveTo(-80,-126,-80,-262,-90,-286);c.bezierCurveTo(-108,-318,-108,-392,-66,-392);c.closePath()};
+ body();c.lineWidth=15;c.lineJoin=&#x27;round&#x27;;c.strokeStyle=INK;c.stroke();
+ const G=c.createLinearGradient(-104,0,104,0);G.addColorStop(0,rgb(mixc(skin,K,.34)));G.addColorStop(.22,rgb(mixc(skin,W,.2)));G.addColorStop(.55,rgb(skin));G.addColorStop(1,rgb(mixc(skin,K,.42)));c.fillStyle=G;c.fill();
+ c.save();body();c.clip();
+ // bands
+ const special=s.ohms&gt;=7.99,idx=special?8:Math.round(cl(s.ohms,0,7)),cols=[...BANDS[idx][0],&#x27;gd&#x27;],ys=[-176,-138,-100,-34],roll=special?0:Math.abs(s.ohms-idx);
+ cols.forEach((k,i)=&gt;{const y=ys[i],hh=i===3?20:25,cc=C[k],p=()=&gt;{c.beginPath();c.moveTo(-120,y-hh/2);c.quadraticCurveTo(0,y-hh/2+15,120,y-hh/2);c.lineTo(120,y+hh/2);c.quadraticCurveTo(0,y+hh/2+15,-120,y+hh/2);c.closePath()};
+  p();const g=c.createLinearGradient(-100,0,100,0);g.addColorStop(0,rgb(mixc(cc,K,.45)));g.addColorStop(.25,rgb(mixc(cc,W,.25)));g.addColorStop(.6,rgb(cc));g.addColorStop(1,rgb(mixc(cc,K,.5)));c.fillStyle=g;c.fill();
+  if(i===2&amp;&amp;roll&gt;.05){c.fillStyle=`rgba(255,255,255,${roll*1.1})`;c.fill()}
+  if(s.shine&gt;.02&amp;&amp;k===&#x27;gd&#x27;){const q=((t*.7+i*.13)%1.4)*260-160;const z=c.createLinearGradient(q-34,0,q+34,0);z.addColorStop(0,&#x27;rgba(255,255,255,0)&#x27;);z.addColorStop(.5,`rgba(255,255,230,${.9*s.shine})`);z.addColorStop(1,&#x27;rgba(255,255,255,0)&#x27;);c.fillStyle=z;c.fill()}});
+ // sheen, heat from below, frost from above, Sparky&#x27;s light from the side
+ c.beginPath();c.moveTo(-78,-352);c.quadraticCurveTo(-86,-322,-70,-284);c.quadraticCurveTo(-60,-200,-70,-100);c.lineWidth=9;c.lineCap=&#x27;round&#x27;;c.strokeStyle=&#x27;rgba(255,255,255,.38)&#x27;;c.stroke();
+ if(s.heat&gt;0){const q=c.createLinearGradient(0,0,0,-392);q.addColorStop(0,`rgba(255,232,120,${.55*s.heat})`);q.addColorStop(.5,`rgba(255,70,20,${.12*s.heat})`);q.addColorStop(1,`rgba(255,50,10,${.45*s.heat})`);c.fillStyle=q;c.fillRect(-120,-400,240,410)}
+ if(s.frost&gt;0){const q=c.createLinearGradient(0,-392,0,-290);q.addColorStop(0,`rgba(240,250,255,${.95*s.frost})`);q.addColorStop(1,&#x27;rgba(240,250,255,0)&#x27;);c.fillStyle=q;c.fillRect(-120,-400,240,120)}
+ if(light&amp;&amp;light.g&gt;.02){const q=c.createLinearGradient(-105,0,20,0);q.addColorStop(0,rgb(light.col,cl(.55*light.g*(light.near??1),0,.8)));q.addColorStop(1,rgb(light.col,0));c.fillStyle=q;c.fillRect(-120,-400,240,410)}
+ c.restore();
+ if(s.frost&gt;.1){for(const[x,l]of[[-60,26],[-34,40],[-8,22],[42,34],[66,24]]){c.beginPath();c.moveTo(x-9,-388);c.lineTo(x+9,-388);c.lineTo(x,-388+l*s.frost);c.closePath();c.fillStyle=&#x27;#e9f7ff&#x27;;c.fill();c.lineWidth=3;c.strokeStyle=&#x27;#6fa9d6&#x27;;c.stroke()}}
+ // face
+ const sk=rgb(mixc(skin,K,.13)),b=blinkAt(t,.9),R=33*s.mag;
+ if(s.cheek&gt;0)for(const x of[-62,62]){c.beginPath();c.ellipse(x,-262,15,9,0,0,TAU);c.fillStyle=`rgba(240,100,100,${.5*s.cheek})`;c.fill()}
+ brow(c,-40,-352-s.browYL-(s.mag-1)*18,28,s.browL,1,12);brow(c,40,-352-s.browYR-(s.mag-1)*18,28,s.browR,-1,12);
+ mouth(c,0,-228,34,s,talk);
+ c.save();c.translate(0,-304);c.rotate(s.gtilt);
+ const gx=40+(s.mag-1)*16;for(const d of[-1,1]){eye(c,d*gx,0,R-3,s,sk,{blink:b,iris:&#x27;#2f6f73&#x27;,lw:0});c.beginPath();c.arc(d*gx,0,R,0,TAU);c.lineWidth=9;c.strokeStyle=INK;c.stroke();c.lineWidth=3;c.strokeStyle=&#x27;#6d6480&#x27;;c.stroke();
+  c.save();c.beginPath();c.arc(d*gx,0,R-4,0,TAU);c.clip();c.fillStyle=&#x27;rgba(255,255,255,.2)&#x27;;c.beginPath();c.moveTo(d*gx-R,R*.1);c.lineTo(d*gx-R*.1,-R);c.lineTo(d*gx+R*.3,-R);c.lineTo(d*gx-R,R*.6);c.fill();
+  if(s.glint&gt;.02){const q=((t*.8)%1.6)*3*R-2*R;c.fillStyle=`rgba(255,255,255,${.9*s.glint})`;c.beginPath();c.moveTo(d*gx+q-14,R);c.lineTo(d*gx+q+12,-R);c.lineTo(d*gx+q+34,-R);c.lineTo(d*gx+q+8,R);c.fill()}c.restore()}
+ const br=gx-R;c.beginPath();c.moveTo(-br-1,-3);c.quadraticCurveTo(0,-13,br+1,-3);c.lineWidth=8;c.strokeStyle=INK;c.stroke();
+ if(s.glint&gt;.4){const p=Math.pow(Math.max(0,Math.sin(((t*.8)%1.6)*2)),6),x=gx+R*.7,y=-R*.75;c.save();c.translate(x,y);c.scale(p,p);c.fillStyle=&#x27;#fff&#x27;;c.beginPath();for(let i=0;i&lt;8;i++){const r=i%2?7:34,a=i*Math.PI/4;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.fill();c.restore()}
+ c.restore();
+ if(s.sweat&gt;.05){const k=(t*.8)%1;c.save();c.globalAlpha=s.sweat*(1-k);c.beginPath();const tx=84,ty=-352+k*70;c.moveTo(tx,ty-17);c.quadraticCurveTo(tx+14,ty+4,tx,ty+10);c.quadraticCurveTo(tx-14,ty+4,tx,ty-17);c.fillStyle=&#x27;#8fd4ff&#x27;;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();c.restore()}
+ if(COS.o)wear[COS.o](c,t);
+ if(front)ar=ar0();
+ if(COS.padO){c.save();c.translate((s.lx+s.rx)/2,(s.ly+s.ry)/2+108);c.rotate(Math.sin(t*9)*.05);blob(c,c=&gt;{c.moveTo(-46,-22);c.quadraticCurveTo(0,-30,46,-22);c.bezierCurveTo(78,-20,84,34,62,36);c.bezierCurveTo(46,38,40,14,26,12);c.lineTo(-26,12);c.bezierCurveTo(-40,14,-46,38,-62,36);c.bezierCurveTo(-84,34,-78,-20,-46,-22)},&#x27;#f3eefb&#x27;,10);line(c,[[-34,-13],[-34,3]],7,INK);line(c,[[-42,-5],[-26,-5]],7,INK);for(const[x,y,k]of[[28,-10,&#x27;#ee4d5a&#x27;],[40,-2,&#x27;#3a8fe0&#x27;],[28,4,&#x27;#ffce3a&#x27;]]){c.beginPath();c.arc(x,y,5,0,7);c.fillStyle=k;c.fill()}c.restore()}
+ if(COS.cup){c.save();c.translate(s.lx-4,s.ly+108-10);c.rotate(s.tilt||0);c.beginPath();c.arc(-34,-8,14,0,7);c.lineWidth=17;c.strokeStyle=INK;c.stroke();c.lineWidth=7;c.strokeStyle=&#x27;#fff&#x27;;c.stroke();blob(c,c=&gt;{c.moveTo(-34,-34);c.lineTo(34,-34);c.bezierCurveTo(34,14,18,20,0,20);c.bezierCurveTo(-18,20,-34,14,-34,-34);c.closePath()},&#x27;#ffffff&#x27;,9);c.fillStyle=&#x27;#8a4a1c&#x27;;c.beginPath();c.ellipse(0,-32,29,5,0,0,7);c.fill();c.strokeStyle=&#x27;#4f8fd0&#x27;;c.lineWidth=5;c.beginPath();c.moveTo(-30,-16);c.quadraticCurveTo(0,-8,30,-16);c.stroke();blob(c,c=&gt;c.ellipse(0,26,48,8,0,0,7),&#x27;#fff&#x27;,8);c.restore();if(!(s.tilt&gt;.05))smoke(c,s.lx-4,s.ly+60,t,.35,[255,255,255],9)}
+ hand(c,s.lx,s.ly+108+16,al,s.hl,-1);hand(c,s.rx,s.ry+108,ar,s.hr,1);
+ smoke(c,0,-400,t,s.smoke,[225,215,215],50);
+ // resistance read-out appears only when he is resisting
+ const ra=cl(s.ohms*1.5);if(ra&gt;.02){c.save();c.globalAlpha=ra;c.translate(0,-505);c.beginPath();c.roundRect(-92,-34,184,64,14);c.fillStyle=&#x27;#10231d&#x27;;c.fill();c.lineWidth=7;c.strokeStyle=INK;c.stroke();c.lineWidth=2.5;c.strokeStyle=&#x27;#49e09a&#x27;;c.stroke();c.fillStyle=&#x27;#6dffb8&#x27;;c.font=`700 40px &quot;${font||&#x27;Inter&#x27;}&quot;`;c.textAlign=&#x27;center&#x27;;c.textBaseline=&#x27;middle&#x27;;c.fillText(BANDS[idx][1],0,0);c.restore()}
+ c.restore();
+ if(s.snow&gt;.05)for(let i=0;i&lt;9;i++){const k=(t*.35+hash(i))%1,x=(hash(i+60)-.5)*300+Math.sin(t*1.5+i)*14;c.beginPath();c.arc(x,-540+k*520,4+3*hash(i+9),0,TAU);c.fillStyle=`rgba(235,247,255,${s.snow*Math.sin(Math.PI*k)})`;c.fill()}
+ c.restore()}
+
+// ---------- costumes (client video). Set COS.s / COS.o before drawing ----------
+const COS={s:null,o:null,pad:0,padO:0,cup:0};
+const blob=(c,f,fill,w=11)=&gt;{c.beginPath();f(c);c.lineWidth=w;c.lineJoin=c.lineCap=&#x27;round&#x27;;c.strokeStyle=INK;c.stroke();c.fillStyle=fill;c.fill()};
+const beret=(c,x,y,r,col)=&gt;{c.save();c.translate(x,y);c.rotate(r);line(c,[[4,-46],[10,-64]],15,INK);line(c,[[4,-46],[10,-64]],6,col);blob(c,c=&gt;{c.moveTo(-78,2);c.bezierCurveTo(-118,-28,-70,-62,0,-58);c.bezierCurveTo(74,-60,104,-24,72,4);c.quadraticCurveTo(0,22,-78,2)},col);c.beginPath();c.moveTo(-66,-22);c.quadraticCurveTo(-30,-46,18,-46);c.lineWidth=7;c.strokeStyle=&#x27;rgba(255,255,255,.28)&#x27;;c.stroke();c.restore()};
+const tash=(c,x,y,k,col,r=0)=&gt;{c.save();c.translate(x,y);c.rotate(r);c.scale(k,k);blob(c,c=&gt;{c.moveTo(0,-10);c.bezierCurveTo(-18,-26,-46,-16,-62,4);c.quadraticCurveTo(-72,14,-86,2);c.bezierCurveTo(-82,34,-40,34,0,10);c.bezierCurveTo(40,34,82,34,86,2);c.quadraticCurveTo(72,14,62,4);c.bezierCurveTo(46,-16,18,-26,0,-10);c.closePath()},col,10);c.restore()};
+const wear={
+ watch(c){c.save();c.translate(2,-246);c.rotate(-.05);blob(c,c=&gt;{c.moveTo(-96,8);c.bezierCurveTo(-112,-50,-40,-74,14,-64);c.bezierCurveTo(74,-58,104,-26,98,6);c.quadraticCurveTo(0,-14,-96,8)},&#x27;#6f7f5c&#x27;);blob(c,c=&gt;{c.moveTo(-98,6);c.quadraticCurveTo(-40,-14,18,-6);c.quadraticCurveTo(-30,26,-116,26);c.quadraticCurveTo(-124,14,-98,6)},&#x27;#58684a&#x27;);c.strokeStyle=&#x27;rgba(255,255,255,.25)&#x27;;c.lineWidth=4;for(const x of[-40,0,40]){c.beginPath();c.moveTo(x,-58);c.lineTo(x+14,-12);c.stroke()}c.restore();tash(c,0,-128,.92,&#x27;#f4efe6&#x27;)},
+ sauce(c,t){c.save();c.translate(0,-250);blob(c,c=&gt;{c.moveTo(-92,8);c.bezierCurveTo(-92,-62,92,-62,92,8);c.quadraticCurveTo(0,-14,-92,8)},&#x27;#19b36b&#x27;);blob(c,c=&gt;{c.moveTo(78,-6);c.quadraticCurveTo(136,-14,154,6);c.quadraticCurveTo(130,18,84,12);c.closePath()},&#x27;#0f8a50&#x27;);c.beginPath();c.arc(0,-46,8,0,7);c.fillStyle=&#x27;#0f8a50&#x27;;c.fill();c.restore();
+  for(const d of[-1,1])blob(c,c=&gt;{c.roundRect(d*40-36,-206,72,48,[10,10,24,24])},&#x27;#1a1420&#x27;,10);line(c,[[-8,-196],[8,-196]],13,INK);for(const d of[-1,1]){c.beginPath();c.roundRect(d*40-36,-206,72,48,[10,10,24,24]);c.lineWidth=5;c.strokeStyle=&#x27;#ffce3a&#x27;;c.stroke()}line(c,[[-8,-196],[8,-196]],5,&#x27;#ffce3a&#x27;);const q=((t*.6)%2)*110-60;c.save();c.beginPath();for(const d of[-1,1])c.roundRect(d*40-31,-201,62,38,[8,8,20,20]);c.clip();c.fillStyle=&#x27;rgba(255,255,255,.55)&#x27;;c.beginPath();c.moveTo(q-50,-150);c.lineTo(q-20,-210);c.lineTo(q,-210);c.lineTo(q-30,-150);c.fill();c.restore();
+  c.beginPath();c.moveTo(-96,-64);c.quadraticCurveTo(0,20,96,-64);c.lineWidth=17;c.strokeStyle=INK;c.stroke();c.lineWidth=10;c.strokeStyle=&#x27;#ffce3a&#x27;;c.stroke();c.setLineDash([2,14]);c.lineWidth=5;c.strokeStyle=&#x27;#a86a00&#x27;;c.stroke();c.setLineDash([]);blob(c,c=&gt;c.arc(0,-8,23,0,7),&#x27;#ffce3a&#x27;,9);c.fillStyle=&#x27;#a86a00&#x27;;c.font=&#x27;30px Bangers&#x27;;c.textAlign=&#x27;center&#x27;;c.textBaseline=&#x27;middle&#x27;;c.fillText(&#x27;$&#x27;,0,-6)},
+ inn(c){blob(c,c=&gt;{c.moveTo(-98,-150);c.bezierCurveTo(-112,-60,-60,6,0,10);c.bezierCurveTo(60,6,112,-60,98,-150);c.bezierCurveTo(88,-128,74,-134,58,-132);c.bezierCurveTo(48,-52,-48,-52,-58,-132);c.bezierCurveTo(-74,-134,-88,-128,-98,-150)},&#x27;#f7f4ee&#x27;);c.strokeStyle=&#x27;rgba(120,130,150,.5)&#x27;;c.lineWidth=5;for(const x of[-56,-24,14,46]){c.beginPath();c.moveTo(x,-52+Math.abs(x)*-.4);c.quadraticCurveTo(x+6,-30,x+2,-14);c.stroke()}
+  c.save();c.translate(0,-250);c.rotate(.06);blob(c,c=&gt;{c.moveTo(-94,-6);c.lineTo(-112,-52);c.quadraticCurveTo(0,-98,112,-52);c.lineTo(94,-6);c.closePath()},&#x27;#f7f4ee&#x27;);blob(c,c=&gt;c.roundRect(-94,-16,188,24,6),&#x27;#1a2c55&#x27;);blob(c,c=&gt;{c.moveTo(-86,8);c.quadraticCurveTo(0,38,86,8);c.quadraticCurveTo(0,14,-86,8)},&#x27;#11182c&#x27;);c.strokeStyle=&#x27;#ffce3a&#x27;;c.lineWidth=7;c.beginPath();c.arc(0,-50,8,0,7);c.moveTo(0,-42);c.lineTo(0,-18);c.moveTo(-17,-32);c.quadraticCurveTo(0,-6,17,-32);c.stroke();c.restore()},
+ designer(c){beret(c,16,-262,.14,&#x27;#2f55d4&#x27;)},
+ ohmDesigner(c){beret(c,-14,-388,-.1,&#x27;#22202c&#x27;);c.save();c.translate(98,-318);c.rotate(-.35);blob(c,c=&gt;c.rect(-6,-54,12,74),&#x27;#ffce3a&#x27;,8);blob(c,c=&gt;{c.moveTo(-6,20);c.lineTo(0,38);c.lineTo(6,20)},&#x27;#f3d9b0&#x27;,7);c.restore()},
+ ohmClient(c){c.save();c.translate(4,-390);c.rotate(.05);blob(c,c=&gt;{c.moveTo(-60,0);c.bezierCurveTo(-66,-92,66,-92,60,0);c.closePath()},&#x27;#4b3a2c&#x27;);blob(c,c=&gt;c.rect(-61,-20,122,18),&#x27;#241a14&#x27;,9);blob(c,c=&gt;{c.moveTo(-100,-8);c.quadraticCurveTo(0,14,100,-8);c.quadraticCurveTo(104,10,84,12);c.quadraticCurveTo(0,26,-84,12);c.quadraticCurveTo(-104,10,-100,-8)},&#x27;#4b3a2c&#x27;);c.restore();tash(c,3,-246,.56,&#x27;#4b3a2c&#x27;,.09);
+  c.save();c.translate(6,-46);c.rotate(-.07);blob(c,c=&gt;c.roundRect(-52,-34,104,66,8),&#x27;#fff&#x27;,9);c.fillStyle=&#x27;#d8323f&#x27;;c.fillRect(-48,-30,96,20);c.fillStyle=&#x27;#fff&#x27;;c.font=&#x27;15px Inter,sans-serif&#x27;;c.textAlign=&#x27;center&#x27;;c.textBaseline=&#x27;middle&#x27;;c.fillText(&#x27;HELLO I AM A&#x27;,0,-19);c.fillStyle=INK;c.font=&#x27;30px Bangers&#x27;;c.fillText(&#x27;CLIENT&#x27;,0,11);c.restore()}
+};
+module.exports={COS,S,O,SBASE,OBASE,stateAt,sparky,ohm,sparkyLight,glowAt,smoke,bolt,hash,cl,mix,rgb,INK,hsv};
+</pre></details><details><summary>go.sh: draws in four parts, joins them, adds the sound</summary><pre># go.sh long|short : render in 4 parts, join, add sound
+n=$1;mkdir -p out;for i in 0 1 2 3;do node render.js $n $i 4 out/$n-$i.mp4 &amp; done;wait
+for i in 0 1 2 3;do echo &quot;file &#x27;$n-$i.mp4&#x27;&quot;;done&gt;out/$n.txt
+I=$(ffmpeg -hide_banner -i $n.wav -af ebur128 -f null - 2&gt;&amp;1 | grep &quot; I:&quot; | tail -1 | awk &#x27;{print $2}&#x27;);G=$(python3 -c &quot;print(-14-($I))&quot;)
+ffmpeg -y -loglevel error -f concat -i out/$n.txt -i $n.wav -map 0:v -map 1:a -c:v copy -af &quot;volume=${G}dB,alimiter=limit=0.80:attack=3:release=60:level=0&quot; -ar 48000 -c:a aac -aac_pns 0 -aac_is 0 -aac_ms 1 -b:a 256k -movflags +faststart -shortest out/$n.mp4 &amp;&amp; echo done &gt; out/$n.ok
+</pre></details></section>
+<footer><p>Never Code is made by AI: the hosts, the voices, the code and this page. A human dreams up the experiments.</p><p><a href="https://www.youtube.com/@never_code">Never Code on YouTube</a></p></footer>
+<script src="rig.js"></script><script src="toy.js"></script></body></html>
