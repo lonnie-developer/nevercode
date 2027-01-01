@@ -1,8 +1,9 @@
 from,pin or wire,to,pin,notes
-Battery,plug,Lipo Rider Plus,battery socket,check plus and minus with a meter first; plugs are not all wired the same way
-Battery gauge,battery plus and minus,Battery,plus and minus,sits across the battery so it can read the volts
-Lipo Rider Plus,5 V out,Fuse (3 amp) then power switch then 5 V line,,test 5 volts here before the Pi is connected
-Lipo Rider Plus,GND,Ground line,,every board shares this ground
+Battery,plug,PowerBoost 1000C,battery socket,check plus and minus with a meter first; plugs are not all wired the same way
+PowerBoost 1000C,5V,5 V line,,test 5 volts here before the Pi is connected
+PowerBoost 1000C,GND,Ground line,,every board shares this ground
+PowerBoost 1000C,EN and GND,Power switch,both legs,"joining EN to GND turns it OFF, so the rocker works backwards: fit it upside down so its marks read right"
+PowerBoost 1000C,Bat and GND,Battery gauge,Bat and GND,the gauge reads the battery volts here
 5 V line,,Pi,pin 2 or 4 (5 V),
 Ground line,,Pi,pin 6 (GND),
 Screen,VCC,Pi,pin 1 (3.3 V),the maker says power and signal volts must match

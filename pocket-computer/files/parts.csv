@@ -1,12 +1,12 @@
 part,what it does,price seen (US dollars),where we saw it,notes
-Raspberry Pi Zero 2 W,the computer,17.25,https://www.pishop.us/product/raspberry-pi-zero-2-w/,limit one each; the plain board without pins is fine because you solder wires to it
+Raspberry Pi Zero 2 W,the computer,15.00,https://www.digikey.com/en/products/detail/raspberry-pi/SC0510/15298147,"get the plain board without pins (SC0510). A stock tracker showed it at DigiKey on January 1, 2027; PiShop, CanaKit and Adafruit were sold out"
 "Waveshare 3.5inch Capacitive Touch LCD, 29318",screen,18.99,https://www.waveshare.com/3.5inch-capacitive-touch-lcd.htm,320 by 480 dots; used sideways
 "Waveshare ETH/USB HUB HAT (B), 20416",three USB ports and the network socket,11.99,https://www.waveshare.com/eth-usb-hub-hat-b.htm,clips under the Pi and touches it with spring pins
 "M5Stack CardKB2, U215",small keyboard,9.95,https://shop.m5stack.com/products/cardkb2-keyboard-unit-esp32-c61,also on Amazon; price and stock there not checked
-"Seeed Lipo Rider Plus, 106990290",charges the battery and makes 5 volts,4.90,https://www.seeedstudio.com/Lipo-Rider-Plus-p-4204.html,the maker doesn't say whether it can run the computer while charging
-"Battery, 5000 mAh 3.7 V lithium polymer",power,about 15,,"must have a protection board, a JST PH 2.0 plug, a charge rating of 2 amps or more, and be no bigger than 10 x 55.5 x 77.5 mm; check which wire is plus. Soldered 333288 fits on paper but was out of stock"
+"Adafruit PowerBoost 1000C, 2465",charges the battery and makes 5 volts,19.95,https://www.adafruit.com/product/2465,"charges by micro USB at 1 amp, and its maker says it can run things while it charges. Leave its big USB socket off"
+"Battery, 2500 mAh, Adafruit 328",power,14.95,https://www.adafruit.com/product/328,"protected, and its plug matches the charger. The space also takes a bigger one, up to 10 x 55.5 x 77.5 mm, if it has a protection board, a JST PH 2.0 plug wired the same way, and a charge rating of 1 amp or more"
 "Adafruit MCP23017 breakout, 5346",reads the big buttons,5.95,https://www.adafruit.com/product/5346,
 "Adafruit MAX17048 battery gauge, 5580",battery percent,5.95,https://www.adafruit.com/product/5580,
 "Adafruit MAX98357A amplifier, 3006",sound,5.95,https://www.adafruit.com/product/3006,
 "Adafruit mini oval speaker, 3923",sound,1.95,https://www.adafruit.com/product/3923,
-"Small things: microSD card, KCD11 rocker switch, 8 tact switches (6 x 6 x 5 mm), perfboard, 2 x 10 pin socket, 5 mm infrared sender and 38 kHz receiver, NPN transistor, resistors, 3 amp fuse, wire, screws, M3 brass inserts",,about 20,,our estimate
+"Small things: microSD card, KCD11 rocker switch, 8 tact switches (6 x 6 x 5 mm), perfboard, 2 x 10 pin socket, 5 mm infrared sender and 38 kHz receiver, NPN transistor, resistors, wire, screws, M3 brass inserts",,about 20,,our estimate
