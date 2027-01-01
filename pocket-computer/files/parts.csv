@@ -1,0 +1,12 @@
+part,what it does,price seen (US dollars),where we saw it,notes
+Raspberry Pi Zero 2 W,the computer,17.25,https://www.pishop.us/product/raspberry-pi-zero-2-w/,limit one each; the plain board without pins is fine because you solder wires to it
+"Waveshare 3.5inch Capacitive Touch LCD, 29318",screen,18.99,https://www.waveshare.com/3.5inch-capacitive-touch-lcd.htm,320 by 480 dots; used sideways
+"Waveshare ETH/USB HUB HAT (B), 20416",three USB ports and the network socket,11.99,https://www.waveshare.com/eth-usb-hub-hat-b.htm,clips under the Pi and touches it with spring pins
+"M5Stack CardKB2, U215",small keyboard,9.95,https://shop.m5stack.com/products/cardkb2-keyboard-unit-esp32-c61,also on Amazon; price and stock there not checked
+"Seeed Lipo Rider Plus, 106990290",charges the battery and makes 5 volts,4.90,https://www.seeedstudio.com/Lipo-Rider-Plus-p-4204.html,the maker doesn't say whether it can run the computer while charging
+"Battery, 5000 mAh 3.7 V lithium polymer",power,about 15,,"must have a protection board, a JST PH 2.0 plug, a charge rating of 2 amps or more, and be no bigger than 10 x 55.5 x 77.5 mm; check which wire is plus. Soldered 333288 fits on paper but was out of stock"
+"Adafruit MCP23017 breakout, 5346",reads the big buttons,5.95,https://www.adafruit.com/product/5346,
+"Adafruit MAX17048 battery gauge, 5580",battery percent,5.95,https://www.adafruit.com/product/5580,
+"Adafruit MAX98357A amplifier, 3006",sound,5.95,https://www.adafruit.com/product/3006,
+"Adafruit mini oval speaker, 3923",sound,1.95,https://www.adafruit.com/product/3923,
+"Small things: microSD card, KCD11 rocker switch, 8 tact switches (6 x 6 x 5 mm), perfboard, 2 x 10 pin socket, 5 mm infrared sender and 38 kHz receiver, NPN transistor, resistors, 3 amp fuse, wire, screws, M3 brass inserts",,about 20,,our estimate

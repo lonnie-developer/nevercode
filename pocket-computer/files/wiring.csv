@@ -1,0 +1,38 @@
+from,pin or wire,to,pin,notes
+Battery,plug,Lipo Rider Plus,battery socket,check plus and minus with a meter first; plugs are not all wired the same way
+Battery gauge,battery plus and minus,Battery,plus and minus,sits across the battery so it can read the volts
+Lipo Rider Plus,5 V out,Fuse (3 amp) then power switch then 5 V line,,test 5 volts here before the Pi is connected
+Lipo Rider Plus,GND,Ground line,,every board shares this ground
+5 V line,,Pi,pin 2 or 4 (5 V),
+Ground line,,Pi,pin 6 (GND),
+Screen,VCC,Pi,pin 1 (3.3 V),the maker says power and signal volts must match
+Screen,GND,Ground line,,
+Screen,MISO,Pi,GPIO 9,
+Screen,MOSI,Pi,GPIO 10,
+Screen,SCLK,Pi,GPIO 11,
+Screen,LCD_CS,Pi,GPIO 8,
+Screen,LCD_DC,Pi,GPIO 25,
+Screen,LCD_RST,Pi,GPIO 27,
+Screen,LCD_BL,Pi,GPIO 12,the maker's example uses 18; we need 18 for sound
+Screen,TP_SDA,Pi,GPIO 2 (SDA),shared bus
+Screen,TP_SCL,Pi,GPIO 3 (SCL),shared bus
+Screen,TP_INT,Pi,GPIO 4,
+Screen,TP_RST,Pi,GPIO 17,
+Keyboard,5V,5 V line,,
+Keyboard,GND,Ground line,,
+Keyboard,SDA and SCL,Pi,GPIO 2 and GPIO 3,address 0x5F; check with a meter that these idle at 3.3 volts and not 5 before connecting them
+Button chip,VIN and GND,Pi,3.3 V and GND,
+Button chip,SDA and SCL,Pi,GPIO 2 and GPIO 3,address 0x20
+Button chip,GPA0 GPA1 GPA2 GPA3,Pad switches,up down left right,other leg of each switch goes to GND
+Button chip,GPA4 GPA5 GPA6,Switches A B X,,other leg to GND; leave GPA7 and GPB7 empty
+Button chip,GPB0,Switch Y,,other leg to GND
+Battery gauge,VIN GND SDA SCL,Pi,3.3 V GND GPIO 2 GPIO 3,address 0x36
+Amplifier,VIN and GND,5 V line and ground,,
+Amplifier,BCLK,Pi,GPIO 18,
+Amplifier,LRC,Pi,GPIO 19,
+Amplifier,DIN,Pi,GPIO 21,
+Amplifier,plus and minus out,Speaker,,never connect either speaker wire to ground
+Infrared receiver,out,Pi,GPIO 23,power it from 3.3 V
+Infrared sender,through a transistor and resistor,Pi,GPIO 26,a Pi pin can't drive it straight
+USB and network board,spring pins,Pi,underside pads,clips on; no soldering
+Outside socket,20 pins,Pi,"5 V, 3.3 V, GND x3, GPIO 2 3 5 6 7 9 10 11 13 14 15 16 20 22 24","9, 10 and 11 are shared with the screen; 2 and 3 are shared with the sensor bus; 14 and 15 are the serial port"
