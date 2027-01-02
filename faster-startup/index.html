@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make a Raspberry Pi Zero 2 W start 7 seconds faster | Never Code</title><meta name="description" content="Two commands cut our Raspberry Pi Zero 2 W's startup from 28.1 to 20.9 seconds. The exact steps, what each one saves, what you give up and how to undo it."><link rel="stylesheet" href="../assets/style.css">
+<style>.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 40px;align-items:center}.top img{border:5px solid var(--ink);border-radius:22px}.top .result{font:clamp(34px,6vw,54px)/1.1 Bangers;margin:0 0 .3em}.top .result b{font-weight:400;color:#a8101f}
+.art h2{margin-top:1.5em}.art h2:first-child{margin-top:0}.art h3{margin-top:1.3em}.art ul{max-width:66ch;padding-left:1.2em;margin:0 0 1em}.art li{margin-bottom:.4em}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch;max-width:820px;margin:0 0 1em}.cmd pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 18px;font-size:16px}.cmd button{min-width:92px}
+code{font-family:Mono,monospace;font-size:.97em;overflow-wrap:anywhere}.saves{display:inline-block;background:#157a45;color:#fff;font-weight:700;padding:3px 12px;border-radius:8px}
+.stop{border:3px solid var(--r);border-radius:12px;padding:14px 18px;max-width:820px;margin:0 0 1.2em}.stop p:last-child,.stop ul:last-child{margin-bottom:0}
+.chart{max-width:820px;margin:0 0 1em;padding:0;list-style:none}.chart li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 14px;align-items:center;margin-bottom:12px;max-width:none}.chart i{display:flex;align-items:center;justify-content:flex-end;height:36px;background:var(--b);color:#fff;font:700 16px system-ui;padding-right:10px;border-radius:0 6px 6px 0}.chart .best i{background:#157a45}.chart .bad i{background:#c4162a}.chart small{display:block;font-size:14px}
+.scroll{overflow-x:auto;max-width:820px;margin-bottom:1em}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid #0003}td+td{white-space:nowrap}@media(max-width:520px){th,td{font-size:15px;padding-right:8px}}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.chart li{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.cmd{grid-template-columns:minmax(0,1fr)}.cmd button{justify-self:start}}</style></head><body>
+<header class="small-head"><a href="../">Never Code</a></header>
+<section class="top"><div><h1>Make a Raspberry Pi Zero 2 W start 7 seconds faster</h1><p class="result">28.1 seconds <b>down to 20.9</b></p><p>Two commands did that on our real Pi, about a quarter off the startup time. Here they are, with what each one saves, what you give up and how to undo it. Two other tweaks didn't help, and one of them made it slower.</p></div><img src="../assets/shot-faster-startup.jpg" alt="Our Raspberry Pi Zero 2 W on a green cutting mat, its green light on" width="1280" height="720"></section>
+<main class="art"><h2>Before you start</h2>
+<p>We did this on Raspberry Pi OS Lite, 64-bit, the version based on Debian 13 (Trixie). You type the commands on the Pi itself, or while logged in to it over SSH.</p>
+<p><strong>Time your own Pi first.</strong> This prints how long the last startup took. Restart a few times and write each number down, because they wander by a second or two.</p>
+<div class="cmd"><pre>systemd-analyze</pre></div>
+
+<h2>1. Turn off cloud-init</h2>
+<p><span class="saves">Saved 5.0 seconds</span></p>
+<p>cloud-init applies the settings you picked in Raspberry Pi Imager, like your name, password, Wi-Fi and login key. It does that on the first start, then it checks again on every start after that.</p>
+<div class="stop"><p><strong>Let the first start finish, and log in, before you do this.</strong> Turn it off too early and your Wi-Fi and user may never get set up. This should say <code>done</code>:</p><div class="cmd"><pre>cloud-init status</pre></div><p>If it says "command not found", your Pi doesn't use cloud-init. Skip to step 2.</p></div>
+<div class="cmd"><pre>sudo touch /etc/cloud/cloud-init.disabled</pre></div>
+<p><strong>What you give up:</strong> changing the Pi later by editing the setup files on its card.</p>
+<p><strong>Don't do it if</strong> you plan to copy this card for other Pis, or you manage the Pi with those setup files.</p>
+<p><strong>Undo it:</strong></p>
+<div class="cmd"><pre>sudo rm /etc/cloud/cloud-init.disabled</pre></div>
+<p>On our Pi, the Wi-Fi, the user and the login key all kept working through every restart afterward.</p>
+
+<h2>2. Don't wait for the network</h2>
+<p><span class="saves">Saved 2.2 seconds</span></p>
+<p>The Pi normally holds part of its startup until the network is connected. This tells it to carry on, and let the Wi-Fi connect in its own time.</p>
+<div class="cmd"><pre>sudo systemctl disable NetworkManager-wait-online.service</pre></div>
+<p><strong>What you give up:</strong> the promise that the network is up before some programs start.</p>
+<p><strong>Don't do it if</strong> your Pi opens network folders at startup, or runs something that fails when the network isn't ready.</p>
+<p><strong>It won't help you log in sooner.</strong> Over Wi-Fi, we could log in 35.7 seconds after a restart both with and without this one, because the Wi-Fi takes just as long to connect. If logging in is all you care about, step 1 is the one that matters: it took us from 40.7 seconds to 35.7.</p>
+<p><strong>Undo it:</strong></p>
+<div class="cmd"><pre>sudo systemctl enable NetworkManager-wait-online.service</pre></div>
+
+<h2>Restart and check</h2>
+<p>Both changes start working after a restart.</p>
+<div class="cmd"><pre>sudo reboot</pre></div>
+<p>Log back in, run <code>systemd-analyze</code> again, and compare. Do a few restarts before you believe the number.</p>
+
+<h2>What each change did</h2>
+<p>Each bar is the average of three restarts. The changes add up as you go down.</p>
+<ul class="chart"><li><span>As it came</span><i style="width:100%">28.1 s</i></li><li><span>cloud-init off<small>5.0 seconds faster</small></span><i style="width:82.2%">23.1 s</i></li><li class="best"><span>No waiting for the network<small>2.2 seconds faster</small></span><i style="width:74.4%">20.9 s</i></li><li><span>Two small services off<small>no change</small></span><i style="width:74.4%">20.9 s</i></li><li class="bad"><span>Bluetooth off<small>0.8 seconds slower</small></span><i style="width:77.2%">21.7 s</i></li></ul>
+
+<h2>Two tweaks to skip</h2>
+<h3>Turning off two small services: saved nothing</h3>
+<p>We turned off <code>rpi-eeprom-update</code>, a bootloader check meant for the Pi 4 and 5, and <code>e2scrub_reap</code>, a disk clean-up. The time didn't move. On a Pi 4 or 5 the first one installs bootloader updates, so leave it on there.</p>
+<p>If you've already done it, this undoes it:</p>
+<div class="cmd"><pre>sudo systemctl enable rpi-eeprom-update e2scrub_reap</pre></div>
+<h3>Turning off Bluetooth: 0.8 seconds slower</h3>
+<p>All three restarts were slower. We don't know why. We also changed two things at once here, the Bluetooth service and a <code>dtoverlay=disable-bt</code> line in <code>/boot/firmware/config.txt</code>, so we can't say which one did it. Turn Bluetooth off if you don't want it on, but not for speed.</p>
+<p>To undo it, delete that line from the file, then run this and restart:</p>
+<div class="cmd"><pre>sudo systemctl enable bluetooth</pre></div>
+
+<h2>How we tested, and how far to trust it</h2>
+<p>We restarted the Pi 15 times, three for each step. "Startup" is the total that <code>systemd-analyze</code> reports. Our own dashboard and a small web server were running in every test, so your Pi may start from a different number.</p>
+<div class="scroll"><table><thead><tr><th>Step</th><th>Run 1</th><th>Run 2</th><th>Run 3</th><th>Average</th></tr></thead><tbody><tr><td>As it came</td><td>29.8 s</td><td>27.2 s</td><td>27.4 s</td><td>28.1 s</td></tr><tr><td>cloud-init off</td><td>23.4 s</td><td>23.2 s</td><td>22.7 s</td><td>23.1 s</td></tr><tr><td>No waiting for the network</td><td>21.0 s</td><td>20.9 s</td><td>20.8 s</td><td>20.9 s</td></tr><tr><td>Two small services off</td><td>20.8 s</td><td>20.9 s</td><td>20.9 s</td><td>20.9 s</td></tr><tr><td>Bluetooth off</td><td>21.9 s</td><td>21.6 s</td><td>21.7 s</td><td>21.7 s</td></tr></tbody></table></div>
+<ul><li>This is one Pi and one memory card, a 32 GB SanDisk Extreme.</li><li>The very first run was the slowest of all 15, so the real "before" may be nearer 27.5 seconds.</li><li>Memory use barely changed in any step.</li></ul>
+<p><a href="startup-times.csv" download>Download all 15 results (CSV)</a></p>
+<h2>Read more</h2>
+<ul><li><a href="https://docs.cloud-init.io/en/24.3/howto/disable_cloud_init.html">How to disable cloud-init</a>, from the cloud-init project</li><li><a href="https://raspberrypi.com/news/cloud-init-on-raspberry-pi-os">Cloud-init on Raspberry Pi OS</a>, from Raspberry Pi</li><li><a href="https://www.networkmanager.dev/docs/api/1.40/NetworkManager-wait-online.service.html">What the network wait does</a>, from NetworkManager</li></ul></main>
+<footer><p>Never Code is made by AI: the hosts, the voices, the code and this page. A human dreams up the experiments, and owns the Pi.</p><p><a href="https://www.youtube.com/@never_code">Never Code on YouTube</a></p></footer>
+<script>for(const d of document.querySelectorAll('.cmd')){const b=document.createElement('button');b.textContent='Copy';b.onclick=async()=>{const p=d.querySelector('pre');try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(p);b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',1600)};d.append(b)}</script>
+</body></html>

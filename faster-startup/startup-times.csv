@@ -1,0 +1,16 @@
+step,run,kernel_plus_userspace_line,multi_user_s,ssh_back_s,mem_used_mb,state
+0-default,1,6.901s (kernel) + 22.906s (userspace) = 29.807s ,22.282s,42,144,running
+0-default,2,5.005s (kernel) + 22.200s (userspace) = 27.206s ,21.570s,40,148,running
+0-default,3,5.014s (kernel) + 22.375s (userspace) = 27.390s ,21.741s,40,148,running
+1-cloud-init-off,1,4.994s (kernel) + 18.441s (userspace) = 23.436s ,18.435s,36,145,running
+1-cloud-init-off,2,5.015s (kernel) + 18.211s (userspace) = 23.226s ,18.209s,35,147,running
+1-cloud-init-off,3,5.046s (kernel) + 17.621s (userspace) = 22.667s ,17.618s,36,147,running
+2-no-wait-online,1,4.998s (kernel) + 16.030s (userspace) = 21.028s ,16.022s,36,143,running
+2-no-wait-online,2,5.012s (kernel) + 15.850s (userspace) = 20.862s ,15.849s,36,143,running
+2-no-wait-online,3,4.988s (kernel) + 15.858s (userspace) = 20.846s ,15.857s,35,140,running
+3-no-eeprom-e2scrub,1,5.002s (kernel) + 15.793s (userspace) = 20.796s ,15.787s,35,143,running
+3-no-eeprom-e2scrub,2,5.027s (kernel) + 15.877s (userspace) = 20.905s ,15.876s,35,144,running
+3-no-eeprom-e2scrub,3,5.001s (kernel) + 15.912s (userspace) = 20.913s ,15.910s,36,144,running
+4-bluetooth-off,1,5.512s (kernel) + 16.428s (userspace) = 21.940s ,16.427s,42,142,running
+4-bluetooth-off,2,5.350s (kernel) + 16.229s (userspace) = 21.580s ,16.225s,39,143,running
+4-bluetooth-off,3,5.441s (kernel) + 16.228s (userspace) = 21.670s ,16.225s,37,144,running
