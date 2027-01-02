@@ -6,6 +6,7 @@ Code from the [Never Code](https://www.youtube.com/@never_code) videos.
 - `q/`: the small page that unpacks a program stored in a QR code
 - `fireworks/`: Midnight Fireworks, a show that sets itself off at midnight
 - `fair-game/`: A Perfectly Fair Game, where every sign is true and still gets you
+- `redesigns/`: unofficial redesigns of Google, YouTube, Wikipedia and eBay to click around, with made-up content
 - `pocket-computer/`: a Raspberry Pi pocket computer, designed but never built: 3D model, files to print, parts, wiring and code
 - `pico-computer/`: a $40 Raspberry Pi Pico 2 W pocket computer, designed but never built, that runs in the browser: software, files to print, parts and wiring
 - `how-its-made/`: how AI makes the videos, with a page to play with the settings that draw Sparky and Ohm

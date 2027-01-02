@@ -1,0 +1,15 @@
+The product pictures are our own renders of 3D models from the Khronos glTF Sample Assets collection
+(https://github.com/KhronosGroup/glTF-Sample-Assets). We changed colors, lighting, rooms and camera angles.
+
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Eric Chadwick: barn lamp, damask chair, velvet sofa, leather and velvet sofa (with Fran Calvente, CC0 parts), silk pouf, chronograph watch, sunglasses, concept car, iridescent lamp
+Shopify: running shoe
+MaterialX Project and Ed Mackey: chess set
+Loic Norgeot and Sketchfab: amber
+
+CC0
+Eric Chadwick: velvet chair. Guido Odendahl and Eric Chadwick: toy car. Microsoft: radio, corset, avocado. Maximillan Kamps: folding camera. Polyhaven.com: teacup
+
+Also
+The resistor and the red LED are our own models. The moon texture comes from the three.js examples (MIT license).
+Fonts: Instrument Sans, Newsreader, Google Sans Flex and Roboto Flex, all under the SIL Open Font License.
