@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raspberry Pi Zero 2 W: a tour of our real one | Never Code</title><meta name="description" content="Replay real terminal recordings from our Raspberry Pi Zero 2 W, watch its dashboard under full load, and get every script from the video."><link rel="stylesheet" href="../assets/style.css">
+<style>.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 40px;align-items:center}.top img{border:5px solid var(--ink);border-radius:22px}
+.recs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}.recs button,.ctl button{min-height:44px}.recs button[aria-pressed=true]{background:var(--b)}
+#term{width:100%;aspect-ratio:16/9;border-radius:12px;background:#101319;display:block}#note{margin:14px 0;min-height:3.1em}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.ctl input{flex:1 1 180px;min-height:44px;accent-color:var(--b)}.ctl select{font:inherit;min-height:44px;padding:0 10px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}#time{font-variant-numeric:tabular-nums;min-width:8.5em}
+iframe{width:100%;height:890px;border:0;border-radius:12px;background:#0c1220;display:block}.facts{columns:2;column-gap:40px;padding-left:1.2em;max-width:900px}.facts li{margin-bottom:.5em;break-inside:avoid}section.soft{background:#f3f6ff}code{font-family:Mono,monospace;overflow-wrap:anywhere}.cmds{white-space:pre-wrap;overflow-wrap:anywhere;max-width:820px;margin-bottom:1em}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}iframe{height:1040px}}@media(max-width:620px){.facts{columns:1}}</style></head><body>
+<header class="small-head"><a href="../">Never Code</a></header>
+<section class="top"><div><h1>A tour of our Raspberry Pi Zero 2 W</h1><p>It's 65 mm long, it lists for $15, and we've never plugged a screen into it. We run ours over Wi-Fi. Here are the real recordings from the video, and every script we put on it.</p><!--VIDEO--></div><img src="../assets/shot-zero-tour.jpg" alt="Our Raspberry Pi Zero 2 W on a cutting mat, plugged in, with its green light on" width="1280" height="720"></section>
+<section class="plain"><h2>Replay what it did</h2><p>These aren't videos. They're the text the Zero sent us, with the original timing, played back in your browser.</p>
+<div class="recs"><button data-rec="07-mandelbrot.jsonl" data-note="5,400 points, worked out by four cores in 0.3 seconds. The rest of the time went on sending the text. Shown at half speed." data-speed="0.5" aria-pressed="false">Mandelbrot set</button><button data-rec="21-us.jsonl.gz" data-note="Every picture was drawn on the Zero and sent over Wi-Fi as text: 425 pictures in 20.6 seconds. This one is a 4 MB download." data-c="160" data-r="45" data-from="1.7" aria-pressed="false">Sparky and Ohm in text</button><button data-rec="20-zoom.jsonl.gz" data-note="Over a million times closer in 16 seconds, 227 pictures, each worked out live. This one is a 3 MB download." data-c="160" data-r="45" data-from="4.5" aria-pressed="false">Fractal zoom</button><button data-rec="06-welcome.jsonl" data-note="What our Zero shows when we log in, with live numbers." aria-pressed="false">Welcome screen</button><button data-rec="09-matrix.jsonl" data-note="A small program called cmatrix. It does nothing useful." aria-pressed="false">Falling letters</button><button data-rec="03-install-tools.jsonl" data-note="Nearly two minutes in real life. It starts at 8 times the speed." data-speed="8" aria-pressed="false">Installing programs</button></div>
+<canvas id="term" width="1600" height="900" role="img" aria-label="Replay of the terminal recording you picked"></canvas><p id="note" aria-live="polite"></p>
+<div class="ctl"><button id="play">Play</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the recording"><span id="time"></span><label>Speed <select id="speed"><option value="0.5">half</option><option value="1">real time</option><option value="2">2 times</option><option value="8">8 times</option></select></label></div></section>
+<section class="plain soft"><h2>Its dashboard, working flat out</h2><p>The Zero serves this page itself. We gave all four cores full work for 30 seconds and wrote down the numbers once a second. The chip reached 58.0 °C and stayed at 1,000 MHz, with no heatsink and no case.</p><iframe src="dashboard.html" title="Replay of the Zero's dashboard under full load" loading="lazy"></iframe></section>
+<section class="plain"><h2>It drew the whole video</h2><p>The Zero drew and encoded all 9,320 pictures in the full video. It took about <strong>1 hour 44 minutes</strong>, start to finish, for 5 minutes and 11 seconds of video. That's roughly 20 times slower than watching it.</p><ul class="facts"><li>It worked in 63 pieces, so it could stop and carry on.</li><li>It ran out of memory once, about 95% of the way in. It drew that five second piece again and carried on.</li><li>The chip peaked at 70.4 °C, with no slowdown.</li><li>The voices and sound were made on a bigger computer. A phone filmed the Pi, and the dashboard screenshots were taken on another computer.</li></ul></section>
+<section class="plain"><h2>What's in it</h2><ul class="facts"><li>Four Arm Cortex-A53 cores at 1 GHz</li><li>512 MB of memory, in the same black square as the processor. 415 MB is left for us to use.</li><li>Wi-Fi (2.4 GHz) and Bluetooth 4.2</li><li>Mini HDMI, one micro USB for power and one for everything else</li><li>40 pins, a camera connector and a microSD card slot</li><li>One green light, and no power switch</li></ul><p>$15 is the official list price we saw on January 1, 2027. Shops often sell out or charge more. Ours runs from a 5 volt, 2 amp phone charger.</p><p><a href="https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/">Raspberry Pi's own page about it</a></p>
+<h2>Start it up faster</h2><p>Two commands took its startup from 28.1 seconds to 20.9, averaged over three starts each. <a href="../faster-startup/">What they do, what you give up and how to undo them</a></p>
+<h2>The programs we used</h2><pre class="cmds">sudo apt install figlet fastfetch btop cmatrix nginx-light stress-ng</pre></section>
+<section class="plain soft"><h2>Our scripts</h2><p>We wrote these for our own Zero, on Raspberry Pi OS Lite, 64-bit. Read them before you run them.</p>
+<details><summary>welcome.sh: the welcome screen</summary><p><a href="files/welcome.sh" download>Download welcome.sh</a></p><pre tabindex="0">#!/bin/bash
+# Welcome screen with live numbers
+c=$&#x27;\e[38;5;&#x27;; r=$&#x27;\e[0m&#x27;
+echo; i=0; figlet -f slant &quot;ZERO 2 W&quot; | while IFS= read -r l; do printf &#x27;%s%sm%s%s\n&#x27; &quot;$c&quot; &quot;$((45+i*36%180))&quot; &quot;$l&quot; &quot;$r&quot;; i=$((i+1)); done
+t=$(($(cat /sys/class/thermal/thermal_zone0/temp)/100))
+read -r _ tot used _ &lt; &lt;(free -m | sed -n 2p)
+printf &#x27;  %s214mTiny computer, four cores, no fan, no complaints.%s\n\n&#x27; &quot;$c&quot; &quot;$r&quot;
+printf &#x27;  Chip   %s.%s C      Memory  %s of %s MB\n&#x27; &quot;${t%?}&quot; &quot;${t: -1}&quot; &quot;$used&quot; &quot;$tot&quot;
+printf &#x27;  Card   %s used       Up      %s\n\n&#x27; &quot;$(df -h / | awk &#x27;NR==2{print $5}&#x27;)&quot; &quot;$(uptime -p | sed &#x27;s/^up //&#x27;)&quot;
+</pre></details><details><summary>mandel.py: the Mandelbrot set on four cores</summary><p><a href="files/mandel.py" download>Download mandel.py</a></p><pre tabindex="0">#!/usr/bin/env python3
+# Draws the Mandelbrot set in the terminal, one row per core at a time
+import time
+from multiprocessing import Pool
+W, H, N = 100, 54, 120
+def row(y):
+    o = []
+    for x in range(W):
+        c = complex(-2.2 + 3.1*x/W, -1.2 + 2.4*y/H); z = 0j; n = 0
+        while n &lt; N and abs(z) &lt; 2: z = z*z + c; n += 1
+        t = n / N
+        o.append((8, 10, 24) if n == N else (int(255*min(1, t*6)), int(200*min(1, t*2.2)), int(90 + 160*(1-t))))
+    return o
+if __name__ == &quot;__main__&quot;:
+    t = time.time()
+    with Pool(4) as p:
+        top = None
+        for r in p.imap(row, range(H)):
+            if top is None: top = r; continue
+            print(&quot;&quot;.join(f&quot;\x1b[38;2;{a[0]};{a[1]};{a[2]}m\x1b[48;2;{b[0]};{b[1]};{b[2]}m\u2580&quot; for a, b in zip(top, r)) + &quot;\x1b[0m&quot;, flush=True); top = None
+    print(f&quot;{W*H} points, four cores, {time.time()-t:.1f} seconds&quot;)
+</pre></details><details><summary>dashboard-page.html: the dashboard page</summary><p><a href="files/dashboard-page.html" download>Download dashboard-page.html</a></p><pre tabindex="0">&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width&quot;&gt;&lt;title&gt;Zero 2 W live&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;background:#0c1220;color:#e8eefc;font:18px/1.4 system-ui,sans-serif;padding:4vmin}
+h1{font-size:clamp(28px,5vw,56px);margin:0}p{margin:.2em 0 1.2em;color:#9fb0d0}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.c{background:#162038;border-radius:16px;padding:18px}
+.c b{display:block;font-size:clamp(26px,4vw,46px)}.c span{color:#9fb0d0}
+.w{grid-column:1/-1}.bar{height:26px;background:#0c1220;border-radius:8px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:#5ad1a0;transition:width .8s}canvas{width:100%;height:220px}
+@media(max-width:700px){.g{grid-template-columns:1fr 1fr}}
+&lt;/style&gt;
+&lt;h1&gt;Pi Zero 2 W, live&lt;/h1&gt;&lt;p&gt;This page is served by the Zero itself.&lt;/p&gt;
+&lt;div class=&quot;g&quot;&gt;&lt;div class=&quot;c&quot;&gt;&lt;span&gt;Chip&lt;/span&gt;&lt;b id=&quot;t&quot;&gt;&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;c&quot;&gt;&lt;span&gt;Speed&lt;/span&gt;&lt;b id=&quot;m&quot;&gt;&lt;/b&gt;&lt;/div&gt;
+&lt;div class=&quot;c&quot;&gt;&lt;span&gt;Memory&lt;/span&gt;&lt;b id=&quot;r&quot;&gt;&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;c&quot;&gt;&lt;span&gt;Running for&lt;/span&gt;&lt;b id=&quot;u&quot;&gt;&lt;/b&gt;&lt;/div&gt;
+&lt;div class=&quot;c w&quot;&gt;&lt;span&gt;Four cores&lt;/span&gt;&lt;div id=&quot;k&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;c w&quot;&gt;&lt;span&gt;Last two minutes: &lt;em style=&quot;color:#5ad1a0&quot;&gt;work %&lt;/em&gt; and &lt;em style=&quot;color:#ffb454&quot;&gt;temperature&lt;/em&gt;&lt;/span&gt;&lt;canvas id=&quot;h&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;script&gt;
+const $=i=&gt;document.getElementById(i);$(&#x27;k&#x27;).innerHTML=&#x27;&lt;div class=&quot;bar&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;&#x27;.repeat(4);
+async function f(){try{const d=await(await fetch(&#x27;stats.json&#x27;,{cache:&#x27;no-store&#x27;})).json();
+$(&#x27;t&#x27;).textContent=d.temp.toFixed(1)+&#x27; °C&#x27;;$(&#x27;m&#x27;).textContent=d.mhz+&#x27; MHz&#x27;;$(&#x27;r&#x27;).textContent=d.mem_used+&#x27; / &#x27;+d.mem_total+&#x27; MB&#x27;;
+const u=d.up;$(&#x27;u&#x27;).textContent=u&gt;3599?(u/3600|0)+&#x27;h &#x27;+((u%3600)/60|0)+&#x27;m&#x27;:(u/60|0)+&#x27;m &#x27;+u%60+&#x27;s&#x27;;
+document.querySelectorAll(&#x27;.bar i&#x27;).forEach((b,i)=&gt;{b.style.width=Math.max(1,d.cores[i])+&#x27;%&#x27;});
+const c=$(&#x27;h&#x27;),x=c.getContext(&#x27;2d&#x27;),W=c.width=c.clientWidth*2,H=c.height=440;
+[[0,0,100,&#x27;#5ad1a0&#x27;],[1,30,90,&#x27;#ffb454&#x27;]].forEach(([n,a,b,col])=&gt;{x.beginPath();x.strokeStyle=col;x.lineWidth=5;
+d.hist.forEach((p,i)=&gt;{const X=i*W/119,Y=H-8-(Math.min(b,Math.max(a,p[n]))-a)/(b-a)*(H-16);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()})}catch(e){}}
+f();setInterval(f,1000)&lt;/script&gt;&lt;/html&gt;
+</pre></details><details><summary>zero-stats.py: collects the numbers for the dashboard</summary><p><a href="files/zero-stats.py" download>Download zero-stats.py</a></p><pre tabindex="0">#!/usr/bin/env python3
+# Writes live numbers once a second for the dashboard. No names, addresses or network details.
+import json, os, time
+def cpu():
+    out = []
+    for l in open(&quot;/proc/stat&quot;):
+        if l.startswith(&quot;cpu&quot;) and l[3].isdigit():
+            v = list(map(int, l.split()[1:9])); out.append((sum(v), v[3] + v[4]))
+    return out
+hist, prev = [], cpu()
+while True:
+    time.sleep(1)
+    now = cpu()
+    cores = [round(100 * (1 - (b[1]-a[1]) / max(1, b[0]-a[0])), 1) for a, b in zip(prev, now)]
+    prev = now
+    m = {k: int(v.split()[0]) for k, v in (l.split(&quot;:&quot;) for l in open(&quot;/proc/meminfo&quot;))}
+    temp = int(open(&quot;/sys/class/thermal/thermal_zone0/temp&quot;).read()) / 1000
+    mhz = int(open(&quot;/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq&quot;).read()) // 1000
+    s = os.statvfs(&quot;/&quot;)
+    hist = (hist + [[round(sum(cores)/len(cores), 1), round(temp, 1)]])[-120:]
+    d = dict(cores=cores, temp=round(temp, 1), mhz=mhz, mem_used=(m[&quot;MemTotal&quot;]-m[&quot;MemAvailable&quot;])//1024,
+             mem_total=m[&quot;MemTotal&quot;]//1024, disk=round(100*(1-s.f_bavail/s.f_blocks)),
+             up=int(float(open(&quot;/proc/uptime&quot;).read().split()[0])), hist=hist)
+    with open(&quot;/run/zero/stats.tmp&quot;, &quot;w&quot;) as f: json.dump(d, f)
+    os.replace(&quot;/run/zero/stats.tmp&quot;, &quot;/run/zero/stats.json&quot;)
+</pre></details><details><summary>zero-stats.service: starts that when the Pi starts</summary><p><a href="files/zero-stats.service" download>Download zero-stats.service</a></p><pre tabindex="0">[Unit]
+Description=Live numbers for the Zero dashboard
+[Service]
+ExecStart=/usr/bin/python3 /opt/zero/zero-stats.py
+RuntimeDirectory=zero
+RuntimeDirectoryMode=0755
+DynamicUser=yes
+Nice=10
+Restart=always
+[Install]
+WantedBy=multi-user.target
+</pre></details><details><summary>site.conf: the web server settings</summary><p><a href="files/site.conf" download>Download site.conf</a></p><pre tabindex="0">server { listen 80 default_server; root /opt/zero/www; server_tokens off;
+  location = /stats.json { alias /run/zero/stats.json; add_header Cache-Control no-store; } }
+</pre></details><details><summary>zoom.js: the fractal zoom</summary><p><a href="files/zoom.js" download>Download zoom.js</a></p><pre tabindex="0">// Flies into the Mandelbrot set, in text. node zoom.js [seconds] [columns] [rows]   No libraries. One worker per core.
+const {Worker,isMainThread,parentPort}=require(&#x27;worker_threads&#x27;),os=require(&#x27;os&#x27;);
+const D=+process.argv[2]||16,C=+process.argv[3]||160,R=+process.argv[4]||45,W=C,H=(R-1)*2,CX=-0.743643887037151,CY=0.13182590420533;
+if(!isMainThread){parentPort.on(&#x27;message&#x27;,({y0,y1,span,N,sab})=&gt;{const o=new Float32Array(sab),q=span/W;for(let y=y0;y&lt;y1;y++)for(let x=0;x&lt;W;x++){const a=CX+(x-W/2)*q,b=CY+(y-H/2)*q;let u=0,v=0,uu=0,vv=0,n=0;while(n&lt;N&amp;&amp;uu+vv&lt;64){v=2*u*v+b;u=uu-vv+a;uu=u*u;vv=v*v;n++}o[y*W+x]=n&gt;=N?-1:n+1-Math.log2(Math.log2(uu+vv)/2)}parentPort.postMessage(1)});return}
+const sab=new SharedArrayBuffer(W*H*4),o=new Float32Array(sab),K=os.cpus().length,ws=[...Array(K)].map(()=&gt;new Worker(__filename,{argv:process.argv.slice(2)}));
+const pal=m=&gt;{const t=.95*Math.log(m+2),f=p=&gt;Math.round(127.5*(1-Math.cos(6.2832*(t*.5+p))))&amp;248;return f(.02)&lt;&lt;16|f(.12)&lt;&lt;8|f(.28)};
+let prev=new Int32Array(W*H).fill(-1),n=0,t0=performance.now();process.stdout.write(&#x27;\x1b[?25l\x1b[2J&#x27;);
+const frame=(t)=&gt;new Promise(r=&gt;{const span=3.4*Math.pow(.42,t),N=Math.round(90+45*t);let left=K*3,y=0;const h=Math.ceil(H/(K*3));const give=w=&gt;{if(y&lt;H){w.postMessage({y0:y,y1:Math.min(H,y+h),span,N,sab});y+=h;return 1}return 0};let busy=0;for(const w of ws){w.removeAllListeners(&#x27;message&#x27;);w.on(&#x27;message&#x27;,()=&gt;{busy--;if(give(w))busy++;else if(!busy)r(span)});if(give(w))busy++}});
+(async()=&gt;{for(;;){const t=(performance.now()-t0)/1000;if(t&gt;D)break;const span=await frame(t);n++;const px=new Int32Array(W*H);for(let i=0;i&lt;W*H;i++)px[i]=o[i]&lt;0?0x080818:pal(o[i]);
+ let s=&#x27;\x1b[?2026h&#x27;,f=-1,g=-1;for(let r=0;r&lt;H;r+=2){let pen=-9;for(let x=0;x&lt;W;x++){const a=px[r*W+x],e=px[(r+1)*W+x];if(a===prev[r*W+x]&amp;&amp;e===prev[(r+1)*W+x])continue;if(pen!==x)s+=`\x1b[${r/2+1};${x+1}H`;if(a!==f){s+=`\x1b[38;2;${a&gt;&gt;16};${a&gt;&gt;8&amp;255};${a&amp;255}m`;f=a}if(e!==g){s+=`\x1b[48;2;${e&gt;&gt;16};${e&gt;&gt;8&amp;255};${e&amp;255}m`;g=e}s+=&#x27;▀&#x27;;pen=x+1}}prev=px;
+ s+=`\x1b[${R};1H\x1b[0m\x1b[38;2;255;210;63m${` Raspberry Pi Zero 2 W   ${Math.round(3.4/span).toLocaleString(&#x27;en-US&#x27;)} times closer   ${(n/((performance.now()-t0)/1000)).toFixed(1)} pictures a second`.padEnd(C-1).slice(0,C-1)}\x1b[0m\x1b[?2026l`;if(!process.stdout.write(s))await new Promise(r=&gt;process.stdout.once(&#x27;drain&#x27;,r));await new Promise(r=&gt;setTimeout(r,Math.max(0,n*1000/30-(performance.now()-t0))))}
+ const t=(performance.now()-t0)/1000;process.stdout.write(`\x1b[0m\x1b[?25h\x1b[${R};1H\x1b[2K${n} pictures in ${t.toFixed(1)} seconds, ${(n/t).toFixed(1)} a second\n`);process.exit()})();
+</pre></details><details><summary>us.js: draws Sparky and Ohm as text</summary><p><a href="files/us.js" download>Download us.js</a></p><pre tabindex="0">// Sparky and Ohm, drawn by the Zero and sent as text. node us.js us-long.json 160 45   |   node us.js us-short.json 90 80
+// Needs rig.js beside it and @napi-rs/canvas. Draws as many pictures a second as the computer can manage; the time on the wall decides the pose.
+const fs=require(&#x27;fs&#x27;),path=require(&#x27;path&#x27;);const {createCanvas}=require(process.env.CANVAS||&#x27;@napi-rs/canvas&#x27;);const R=require(path.join(__dirname,&#x27;rig.js&#x27;));
+const D=JSON.parse(fs.readFileSync(process.argv[2])),C=+process.argv[3],ROW=+process.argv[4],W=C,H=(ROW-1)*2,cv=createCanvas(W,H),c=cv.getContext(&#x27;2d&#x27;,{willReadFrequently:true});
+const cl=(x,a=0,b=1)=&gt;Math.max(a,Math.min(b,x)),sm=k=&gt;{k=cl(k);return k*k*(3-2*k)};
+const FIX={s:{worried:&#x27;scared&#x27;,amazed:&#x27;excited&#x27;,disagree:&#x27;angry&#x27;,smug:&#x27;happy&#x27;},o:{excited:&#x27;amazed&#x27;,scared:&#x27;worried&#x27;,love:&#x27;happy&#x27;,idea:&#x27;smug&#x27;,burnt:&#x27;sad&#x27;}};
+const TR={s:[[0,&#x27;excited&#x27;,{px:0}]],o:[[0,&#x27;amazed&#x27;,{px:0}]]};for(const l of D.lines){const w=l.who,o=w===&#x27;s&#x27;?&#x27;o&#x27;:&#x27;s&#x27;;TR[w].push([l.start-.1,FIX[w][l.mood]??l.mood,{px:w===&#x27;s&#x27;?.35:-.35}]);TR[o].push([l.start+.3,FIX[o][l.react]??l.react,{px:o===&#x27;s&#x27;?.7:-.7}])}
+const talk=(w,t)=&gt;{for(const l of D.lines)if(l.who===w&amp;&amp;t&gt;=l.start&amp;&amp;t&lt;l.end){const e=l.env[Math.min(l.env.length-1,Math.floor((t-l.start)*60))];return{o:e[0]*.95,w:e[1]}}return null};
+const state=(w,t)=&gt;{const q=TR[w];let i=q.length-1;while(i&amp;&amp;q[i][0]&gt;t)i--;const s=R.stateAt(w,q.slice(Math.max(0,i-3),i+1),t);const a=D.wave[w===&#x27;s&#x27;?0:1],k=sm((t-a)/.3)*sm((a+(w===&#x27;s&#x27;?2.6:1.9)-t)/.3);if(k&gt;0){const g=w===&#x27;s&#x27;?1:-1,x=(w===&#x27;s&#x27;?150:185)+38*Math.sin(t*11),y=w===&#x27;s&#x27;?-330:-430;if(w===&#x27;s&#x27;){s.rx+=(x-s.rx)*k;s.ry+=(y-s.ry)*k}else{s.lx+=(-x-s.lx)*k;s.ly+=(y-s.ly)*k}}return s};
+const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,&#x27;#1c2f6e&#x27;);bg.addColorStop(.72,&#x27;#4a2f86&#x27;);bg.addColorStop(.721,&#x27;#0f6a5d&#x27;);bg.addColorStop(1,&#x27;#08352f&#x27;);
+function host(w,t,x,y,k){c.save();c.translate(x,y);c.scale(k,k);w===&#x27;s&#x27;?R.sparky(c,state(&#x27;s&#x27;,t),t,talk(&#x27;s&#x27;,t)):R.ohm(c,state(&#x27;o&#x27;,t),t+.4,talk(&#x27;o&#x27;,t),null,null);c.restore()}
+function draw(t){c.globalAlpha=1;c.fillStyle=bg;c.fillRect(0,0,W,H);for(let i=0;i&lt;26;i++){const x=R.hash(i)*W,y=R.hash(i+50)*H*.6;c.fillStyle=`rgba(255,255,255,${.25+.6*Math.abs(Math.sin(t*1.5+i))})`;c.fillRect(x|0,y|0,1,1)}
+ if(D.tall){const k=W/560;host(&#x27;o&#x27;,t,W*.66,H*.62,k*1.12);host(&#x27;s&#x27;,t,W*.34,H*.97,k*1.3)}else{const k=H/590;host(&#x27;o&#x27;,t,W*.69,H*.965,k);host(&#x27;s&#x27;,t,W*.31,H*.965,k*1.12)}}
+let prev=new Int32Array(W*H).fill(-1),out=[],n=0,t0=0,last=0,fps=0;
+function send(t){let d=c.getImageData(0,0,W,H).data,px=new Int32Array(W*H);const b=t&lt;1.1?[12,8,5,3,2][Math.min(4,Math.floor(t/.22))]:1,m=D.melt!=null&amp;&amp;t&gt;D.melt?Math.min(1,(t-D.melt)/.5)*Math.min(1,Math.max(0,(D.melt+3.2-t)/.5)):0;
+ for(let y=0;y&lt;H;y++)for(let x=0;x&lt;W;x++){let X=x,Y=y;if(b&gt;1){X=Math.min(W-1,(x/b|0)*b+(b&gt;&gt;1));Y=Math.min(H-1,(y/b|0)*b+(b&gt;&gt;1))}if(m){X=cl(Math.round(x+m*7*Math.sin(y*.11+t*5)),0,W-1);Y=cl(Math.round(y-m*9*Math.abs(Math.sin(x*.17+t*2))),0,H-1)}const i=(Y*W+X)*4;px[y*W+x]=(d[i]&amp;248)&lt;&lt;16|(d[i+1]&amp;248)&lt;&lt;8|(d[i+2]&amp;248)}
+ let s=&#x27;\x1b[?2026h&#x27;,f=-1,g=-1;for(let r=0;r&lt;H;r+=2){let pen=-9;for(let x=0;x&lt;W;x++){const a=px[r*W+x],e=px[(r+1)*W+x];if(a===prev[r*W+x]&amp;&amp;e===prev[(r+1)*W+x])continue;if(pen!==x)s+=`\x1b[${r/2+1};${x+1}H`;if(a!==f){s+=`\x1b[38;2;${a&gt;&gt;16};${a&gt;&gt;8&amp;255};${a&amp;255}m`;f=a}if(e!==g){s+=`\x1b[48;2;${e&gt;&gt;16};${e&gt;&gt;8&amp;255};${e&amp;255}m`;g=e}s+=&#x27;▀&#x27;;pen=x+1}}prev=px;
+ const bar=` Raspberry Pi Zero 2 W   picture ${String(n).padStart(4)}   ${fps.toFixed(1)} a second`;return s+`\x1b[${ROW};1H\x1b[0m\x1b[38;2;255;210;63m${bar.padEnd(C-1).slice(0,C-1)}\x1b[0m\x1b[?2026l`}
+process.stdout.write(&#x27;\x1b[?25l\x1b[2J&#x27;);draw(0);send(0);prev.fill(-1);t0=performance.now();
+(function go(){const t=(performance.now()-t0)/1000;if(t&gt;D.dur){process.stdout.write(`\x1b[0m\x1b[?25h\x1b[${ROW};1H\x1b[2K${n} pictures in ${t.toFixed(1)} seconds, ${(n/t).toFixed(1)} a second\n`);return}
+ draw(t);n++;if(last)fps=fps?fps*.85+.15*1000/(performance.now()-last):1000/(performance.now()-last);last=performance.now();const s=send(t);const nx=()=&gt;setTimeout(go,Math.max(0,n*1000/30-(performance.now()-t0)));if(process.stdout.write(s))nx();else process.stdout.once(&#x27;drain&#x27;,nx)})();
+</pre></details>
+<p class="small">us.js also needs <a href="files/rig.js" download>rig.js</a> (draws the hosts) and <a href="files/us-long.json" download>us-long.json</a> (who says what, and when), plus Node.js and the @napi-rs/canvas package. The code that drew the whole video on the Zero is <a href="files/render.js" download>render.js</a>, <a href="files/term.js" download>term.js</a> and <a href="files/run.sh" download>run.sh</a>.</p></section>
+<footer><p>Never Code is made by AI: the hosts, the voices, the code and this page. A human dreams up the experiments, and owns the Pi.</p><p><a href="https://www.youtube.com/@never_code">Never Code on YouTube</a></p></footer>
+<script src="player.js"></script></body></html>

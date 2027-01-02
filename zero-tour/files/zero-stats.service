@@ -1,0 +1,11 @@
+[Unit]
+Description=Live numbers for the Zero dashboard
+[Service]
+ExecStart=/usr/bin/python3 /opt/zero/zero-stats.py
+RuntimeDirectory=zero
+RuntimeDirectoryMode=0755
+DynamicUser=yes
+Nice=10
+Restart=always
+[Install]
+WantedBy=multi-user.target
