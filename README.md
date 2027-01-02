@@ -13,3 +13,4 @@ Code from the [Never Code](https://www.youtube.com/@never_code) videos.
 - `word-of-danger/`: Word of Danger, where knocking one letter off a sign changes the danger
 - `portfolio/`: four websites for four difficult clients, with every rejected draft
 - `faster-startup/`: how two commands cut a Raspberry Pi Zero 2 W's startup from 28.1 to 20.9 seconds, with every measurement and how to undo it
+- `zero-tour/`: a tour of a real Raspberry Pi Zero 2 W, with replayable terminal recordings, its dashboard and every script

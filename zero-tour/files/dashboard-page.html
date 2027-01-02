@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Zero 2 W live</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1220;color:#e8eefc;font:18px/1.4 system-ui,sans-serif;padding:4vmin}
+h1{font-size:clamp(28px,5vw,56px);margin:0}p{margin:.2em 0 1.2em;color:#9fb0d0}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.c{background:#162038;border-radius:16px;padding:18px}
+.c b{display:block;font-size:clamp(26px,4vw,46px)}.c span{color:#9fb0d0}
+.w{grid-column:1/-1}.bar{height:26px;background:#0c1220;border-radius:8px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:#5ad1a0;transition:width .8s}canvas{width:100%;height:220px}
+@media(max-width:700px){.g{grid-template-columns:1fr 1fr}}
+</style>
+<h1>Pi Zero 2 W, live</h1><p>This page is served by the Zero itself.</p>
+<div class="g"><div class="c"><span>Chip</span><b id="t"></b></div><div class="c"><span>Speed</span><b id="m"></b></div>
+<div class="c"><span>Memory</span><b id="r"></b></div><div class="c"><span>Running for</span><b id="u"></b></div>
+<div class="c w"><span>Four cores</span><div id="k"></div></div>
+<div class="c w"><span>Last two minutes: <em style="color:#5ad1a0">work %</em> and <em style="color:#ffb454">temperature</em></span><canvas id="h"></canvas></div></div>
+<script>
+const $=i=>document.getElementById(i);$('k').innerHTML='<div class="bar"><i></i></div>'.repeat(4);
+async function f(){try{const d=await(await fetch('stats.json',{cache:'no-store'})).json();
+$('t').textContent=d.temp.toFixed(1)+' °C';$('m').textContent=d.mhz+' MHz';$('r').textContent=d.mem_used+' / '+d.mem_total+' MB';
+const u=d.up;$('u').textContent=u>3599?(u/3600|0)+'h '+((u%3600)/60|0)+'m':(u/60|0)+'m '+u%60+'s';
+document.querySelectorAll('.bar i').forEach((b,i)=>{b.style.width=Math.max(1,d.cores[i])+'%'});
+const c=$('h'),x=c.getContext('2d'),W=c.width=c.clientWidth*2,H=c.height=440;
+[[0,0,100,'#5ad1a0'],[1,30,90,'#ffb454']].forEach(([n,a,b,col])=>{x.beginPath();x.strokeStyle=col;x.lineWidth=5;
+d.hist.forEach((p,i)=>{const X=i*W/119,Y=H-8-(Math.min(b,Math.max(a,p[n]))-a)/(b-a)*(H-16);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()})}catch(e){}}
+f();setInterval(f,1000)</script></html>
