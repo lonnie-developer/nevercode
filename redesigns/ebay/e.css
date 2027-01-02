@@ -58,3 +58,4 @@ h2{font-size:clamp(30px,3.5vw,50px);font-weight:700;font-stretch:78%;letter-spac
 @media(prefers-reduced-motion:reduce){.bgi,.dg i{transition:none}}
 
 .hd .tx{flex:none}.note a{flex:none;margin-left:auto;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.note .w{display:flex;justify-content:space-between;gap:20px}
+@media(min-width:821px) and (max-width:1180px){.hero.wash .in::before{content:"";position:absolute;inset:0 30% 0 0;z-index:-1;background:linear-gradient(90deg,var(--hb) 48%,transparent);opacity:.94;pointer-events:none}.hero .in{z-index:0}}
